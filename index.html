@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Absensi">
+<title>Absensi Offline</title>
+<style>
+:root{
+  --p:#4f46e5;--pt:#fff;--p2:#0ea5e9;
+  --ok:#10b981;--okt:#fff;
+  --dup:#f59e0b;--dupt:#111827;
+  --bad:#ef4444;--badt:#fff;
+  --wrn:#f97316;--wrnt:#fff;
+  --bg:#eef2ff;--c:#ffffff;--t:#0f172a;--m:#64748b;--b:#dbe4f0;
+  --sh:0 6px 20px -8px rgba(15,23,42,.18);
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#070b15;--c:#111827;--t:#f8fafc;--m:#94a3b8;--b:#1f2a3c;
+    --sh:0 8px 24px -8px rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background:radial-gradient(circle at 10% 0%,color-mix(in srgb,var(--p) 12%,var(--bg)),var(--bg) 55%) fixed;
+  color:var(--t);min-height:100vh;
+}
+header{
+  background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 60%,var(--p2)));
+  color:var(--pt);padding:10px 14px 12px;
+  display:flex;flex-direction:column;gap:10px;
+  position:sticky;top:0;z-index:5;
+  box-shadow:0 6px 20px -6px color-mix(in srgb,var(--p) 55%,transparent);
+  border-radius:0 0 20px 20px;
+}
+.hd-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ttl{font-size:17px;letter-spacing:.2px;line-height:1.2}
+.hd-badge{
+  font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;
+  background:color-mix(in srgb,var(--pt) 18%,transparent);
+  border:1px solid color-mix(in srgb,var(--pt) 28%,transparent);
+  white-space:nowrap;
+}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{
+  background:color-mix(in srgb,var(--pt) 10%,transparent);
+  color:var(--pt);border:1px solid transparent;
+  padding:9px 14px;border-radius:99px;font-size:14px;font-weight:600;
+  cursor:pointer;transition:.18s;display:flex;align-items:center;gap:5px;
+}
+nav button.on{
+  background:color-mix(in srgb,var(--pt) 24%,transparent);
+  border-color:color-mix(in srgb,var(--pt) 40%,transparent);
+  box-shadow:0 2px 10px -2px #0003;
+}
+main{max-width:1000px;margin:auto;padding:14px 12px 40px}
+section[hidden],[hidden]{display:none!important}
+
+input,select,textarea{
+  width:100%;padding:11px 12px;font-size:16px;
+  border:1.5px solid var(--b);border-radius:12px;
+  background:var(--c);color:var(--t);
+  -webkit-text-fill-color:var(--t);
+  color-scheme:inherit;outline:none;transition:.15s;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--p);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 20%,transparent);
+}
+input[type=date],input[type=time],select{min-height:44px}
+label{display:block;margin:10px 0 4px;color:var(--m);font-size:13px;font-weight:600}
+h3{margin:2px 0 10px;font-size:16px}
+h4{margin:14px 0 4px;font-size:14px;color:var(--m);text-transform:uppercase;letter-spacing:.4px}
+
+.btn,.btn2{
+  border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;
+  cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn{
+  background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 60%,var(--p2)));
+  color:var(--pt);border:0;
+  box-shadow:0 5px 14px -5px color-mix(in srgb,var(--p) 65%,transparent);
+}
+.btn:active,.btn2:active{transform:scale(.98)}
+.btn2{
+  background:var(--c);color:var(--t);border:1.5px solid var(--b);
+}
+.btn2:hover{border-color:color-mix(in srgb,var(--p) 45%,var(--b))}
+.dg{background:linear-gradient(135deg,#ef4444,#dc2626)!important;color:#fff!important;border:0!important}
+[data-p].on{
+  background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 65%,var(--p2)));
+  color:var(--pt);border-color:transparent;font-weight:700;
+}
+
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row>input,.row>select{flex:1;min-width:120px}
+.two{flex-wrap:nowrap}.two>button{flex:1 1 0;min-width:0;white-space:nowrap}
+
+.card{
+  background:var(--c);border-radius:16px;padding:14px;margin:10px 0;
+  border:1px solid var(--b);box-shadow:var(--sh);
+}
+
+/* Accordion / Kartu Lipat */
+.acc{
+  background:var(--c);border:1px solid var(--b);border-radius:16px;
+  margin:10px 0;box-shadow:var(--sh);overflow:hidden;
+}
+.acc>summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;gap:11px;
+  padding:13px 15px;user-select:none;transition:background .15s;
+}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary:hover{background:color-mix(in srgb,var(--p) 6%,var(--c))}
+.acc[open]>summary{
+  border-bottom:1px solid var(--b);
+  background:color-mix(in srgb,var(--p) 7%,var(--c));
+}
+.acc-ic{
+  width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--p) 14%,var(--c));
+  color:var(--p);flex:none;font-size:17px;
+}
+.acc-t{flex:1;min-width:0}
+.acc-t b{display:block;font-size:15px;line-height:1.25}
+.acc-t small{
+  display:block;color:var(--m);font-weight:500;font-size:12px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;
+}
+.acc-ar{flex:none;color:var(--m);font-size:12px;transition:transform .2s}
+.acc[open] .acc-ar{transform:rotate(180deg)}
+.acc-b{padding:14px 15px 16px}
+
+.big{font-size:22px;padding:16px;text-align:center;font-weight:700;letter-spacing:.3px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:color-mix(in srgb,var(--p) 12%,var(--c));
+  border:1px solid color-mix(in srgb,var(--p) 28%,var(--b));
+  color:var(--p);font-size:12px;font-weight:700;
+  padding:4px 12px;border-radius:99px;margin-bottom:8px;
+}
+.res{
+  margin:12px 0;padding:14px 12px 10px;height:196px;border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;
+  background:var(--c);color:var(--m);overflow:hidden;text-align:center;
+  border:1px solid var(--b);box-shadow:var(--sh);transition:background .2s;
+}
+.res.idle{justify-content:center;font-size:21px;padding:10px;font-weight:600}
+.res.g{background:linear-gradient(135deg,var(--ok),color-mix(in srgb,var(--ok) 80%,#34d399));color:var(--okt);border:0}
+.res.o{background:linear-gradient(135deg,var(--wrn),color-mix(in srgb,var(--wrn) 80%,#fbbf24));color:var(--wrnt);border:0}
+.res.y{background:linear-gradient(135deg,var(--dup),color-mix(in srgb,var(--dup) 80%,#fde047));color:var(--dupt);border:0}
+.res.r{background:linear-gradient(135deg,var(--bad),color-mix(in srgb,var(--bad) 80%,#f87171));color:var(--badt);border:0}
+.r1{height:96px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.r1 b{
+  font-size:26px;line-height:1.15;display:-webkit-box;
+  -webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  overflow-wrap:anywhere;max-width:100%;
+}
+.r1 b.bd{font-size:22px;-webkit-line-clamp:2}
+.r2{
+  height:30px;width:100%;font-size:20px;line-height:30px;
+  display:flex;justify-content:center;gap:8px;white-space:nowrap;
+}
+.r2 .k{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.r2 .j{flex:none;font-weight:700}
+.r3{
+  height:34px;width:100%;font-size:21px;font-weight:800;line-height:34px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+thead th{color:var(--m);font-size:12px;text-transform:uppercase;letter-spacing:.3px;background:color-mix(in srgb,var(--bg) 60%,var(--c));position:sticky;top:0}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--bg) 40%,var(--c))}
+.sc{overflow-x:auto;border-radius:12px}
+table.fx{table-layout:fixed}
+.rk td:nth-child(n+3),.rk th:nth-child(n+3){text-align:center}
+
+.sum{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));
+  gap:8px;margin:10px 0;
+}
+.sum div{
+  background:var(--c);border:1px solid var(--b);border-radius:14px;
+  padding:12px 8px;text-align:center;position:relative;overflow:hidden;
+  box-shadow:var(--sh);
+}
+.sum div:before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:var(--sc,var(--p));
+}
+.sum b{display:block;font-size:23px;line-height:1.15;margin-bottom:2px}
+.sum span{font-size:12px;color:var(--m);font-weight:600}
+
+.item{
+  display:flex;justify-content:space-between;gap:8px;align-items:center;
+  padding:11px 10px;border-bottom:1px solid var(--b);
+}
+.item:last-child{border-bottom:0}
+.item.top{align-items:flex-start}
+.item small{color:var(--m);font-size:12px}
+.nm{
+  flex:1;min-width:0;overflow-wrap:anywhere;display:-webkit-box;
+  -webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;
+}
+.rt{flex:none;width:112px;text-align:right;font-size:13px}
+.nm2{flex:1;min-width:0;overflow-wrap:anywhere}
+.act{flex:none;width:158px;display:flex;gap:6px;justify-content:flex-end}
+.act button{flex:1 1 0;min-width:0;padding:8px 6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.warn{color:var(--bad);font-weight:700}
+.mut{color:var(--m)}
+.note{
+  background:color-mix(in srgb,#fef08a 75%,var(--c));
+  color:#713f12;padding:10px 12px;border-radius:12px;font-size:13px;
+  border:1px solid #fde047;
+}
+@media(prefers-color-scheme:dark){
+  .note{background:#3b2f0b;color:#fde68a;border-color:#785f12}
+}
+.soft{
+  background:color-mix(in srgb,var(--m) 12%,var(--c));
+  color:var(--m);padding:9px 12px;border-radius:12px;font-size:13px;
+}
+
+dialog{
+  border:0;border-radius:18px;padding:16px;width:min(94vw,520px);
+  background:var(--c);color:var(--t);box-shadow:0 20px 50px -10px #0008;
+}
+dialog::backdrop{background:#0009;backdrop-filter:blur(2px)}
+video{width:100%;border-radius:12px}
+#md{padding:0;overflow:hidden}
+.mh{padding:13px 16px;font-weight:800;background:linear-gradient(135deg,var(--wrn),#fbbf24);color:var(--wrnt)}
+#md p{margin:0;padding:14px 16px;overflow-wrap:anywhere}
+#md .row{padding:0 16px 14px;justify-content:flex-end}
+.perr{color:var(--bad);font-size:13px;min-height:18px;margin:6px 0 0;font-weight:600}
+
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g3 label{margin-top:2px;margin-bottom:4px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.fgrid label{margin-top:0}
+.fbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0 0}
+
+.sw{display:flex;align-items:center;gap:10px;margin:8px 0}
+.sw .on{font-weight:700;color:var(--t)}
+.sw span.l{color:var(--m);font-size:14px}
+.tg{position:relative;width:58px;height:31px;margin:0;display:block;flex:none}
+.tg input{opacity:0;width:0;height:0;position:absolute}
+.tg i{position:absolute;inset:0;background:var(--b);border-radius:32px;transition:.2s;cursor:pointer}
+.tg i:before{
+  content:"";position:absolute;width:25px;height:25px;left:3px;top:3px;
+  background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px #0004;
+}
+.tg input:checked+i{background:var(--p)}
+.tg input:checked+i:before{transform:translateX(27px)}
+
+.cl{display:flex;align-items:center;gap:10px;margin:8px 0}
+.cl input{width:52px;height:40px;padding:2px;flex:none;border-radius:10px}
+
+.sp{
+  position:fixed;inset:0;z-index:20;
+  background:
+    radial-gradient(circle at 20% 20%,color-mix(in srgb,var(--p2) 45%,transparent),transparent 55%),
+    radial-gradient(circle at 80% 80%,color-mix(in srgb,var(--p) 55%,transparent),transparent 55%),
+    linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 55%,#0f172a));
+  color:var(--pt);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;text-align:center;padding:24px;
+}
+.sp img{
+  max-width:140px;max-height:140px;border-radius:18px;
+  background:#fff;padding:8px;box-shadow:0 12px 30px -8px #0006;
+}
+.sp h1{margin:0;font-size:24px}
+.sp p{margin:0;opacity:.92;font-size:14px;max-width:340px}
+.sp .btn{
+  background:#fff;color:var(--p);font-weight:800;margin-top:18px;
+  min-width:170px;padding:14px 20px;box-shadow:0 10px 24px -6px #0005;
+}
+#ph{display:none}
+.hide{display:none!important}
+
+@media(max-width:480px){
+  .act{width:140px}
+  .rt{width:100px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .sum{grid-template-columns:repeat(2,1fr)}
+  .sum div:last-child:nth-child(odd){grid-column:span 2}
+}
+@media print{
+  header,#v-lap .noprint,.noprint,.sp,.acc>summary{display:none!important}
+  main>section:not(#v-lap){display:none!important}
+  #v-lap .acc{border:0;box-shadow:none;margin:8px 0;overflow:visible}
+  #v-lap .acc-b{padding:0}
+  #ph{display:block;text-align:center;margin-bottom:10px}
+  body{background:#fff;color:#000}
+  .sum div{border:1px solid #ccc;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<div class="sp" id="sp">
+  <img id="spl" hidden alt="">
+  <h1 id="spn"></h1>
+  <p id="spa"></p>
+  <p id="spt"></p>
+  <button class="btn" id="spb">Masuk</button>
+</div>
+
+<header>
+  <div class="hd-top">
+    <b id="ttl">Absensi Offline</b>
+    <span class="hd-badge" id="hdClock" aria-live="off">--.---.---- --:--</span>
+  </div>
+  <nav id="nav">
+    <button data-t="absen">📷 Absen</button>
+    <button data-t="siswa" id="nd">👥 Data</button>
+    <button data-t="lap">📊 Laporan</button>
+    <button data-t="adm">⚙️ Admin</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ABSEN -->
+  <section id="v-absen">
+    <div class="chip" id="mc"></div>
+    <div class="note" id="bk" hidden style="margin-bottom:10px"></div>
+    <input id="scan" class="big" placeholder="Scan / ketik nomor" autocomplete="off">
+    <div class="row two" style="margin-top:8px">
+      <button class="btn2" id="cam">📷 Scan Kamera</button>
+      <button class="btn" id="go">Absen</button>
+    </div>
+    <div class="res idle" id="res">Siap scan</div>
+    <div id="rc"></div>
+  </section>
+
+  <!-- DATA SISWA -->
+  <section id="v-siswa" hidden>
+    <div class="card">
+      <div class="row" style="margin-top:0">
+        <input id="q" placeholder="Cari nama / kelas / nomor">
+      </div>
+      <div class="fbtns">
+        <button class="btn2" id="shw">Tampilkan</button>
+        <button class="btn" id="add">+ Tambah</button>
+        <button class="btn2" id="imc">Impor CSV</button>
+        <button class="btn2" id="kb">Pindah Kelas</button>
+      </div>
+      <small class="mut" style="display:block;margin-top:10px">
+        Impor CSV: kolom Nomor, Nama, Kelas, Keterangan (opsional). Format kolom Nomor sebagai Teks agar angka 0 di depan tidak hilang.
+      </small>
+      <input type="file" id="icf" accept=".csv,.txt,text/csv" hidden>
+    </div>
+    <div class="card" id="sl"></div>
+  </section>
+
+  <!-- LAPORAN -->
+  <section id="v-lap" hidden>
+    <div id="ph"></div>
+    <div class="note noprint" id="arc" hidden>
+      📁 Ingat: cetak atau ekspor rekap bulan ini sebagai arsip. Data hanya tersimpan di perangkat ini.
+    </div>
+
+    <details class="acc noprint" id="acc-flt">
+      <summary>
+        <span class="acc-ic">⚙️</span>
+        <span class="acc-t">
+          <b>Filter, Cetak &amp; Ekspor</b>
+          <small id="flt-sum">Atur periode &amp; tampilan laporan</small>
+        </span>
+        <span class="acc-ar">▼</span>
+      </summary>
+      <div class="acc-b">
+        <div class="row" style="margin-top:0">
+          <div style="flex:1;min-width:130px">
+            <label style="margin-top:0">Dari</label>
+            <input type="date" id="f0">
+          </div>
+          <div style="flex:1;min-width:130px">
+            <label style="margin-top:0">Sampai</label>
+            <input type="date" id="f1">
+          </div>
+        </div>
+        <small class="mut" id="per" style="display:block;margin-bottom:8px"></small>
+
+        <div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">
+          <button class="btn2" data-p="h">Hari ini</button>
+          <button class="btn2" data-p="m">Minggu ini</button>
+          <button class="btn2" data-p="b">Bulan ini</button>
+          <button class="btn2" data-p="l">Bulan lalu</button>
+        </div>
+
+        <div class="fgrid">
+          <div>
+            <label>Kelas</label>
+            <select id="fk"></select>
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="fs">
+              <option value="">Semua status</option>
+              <option>Tepat Waktu</option>
+              <option>Terlambat</option>
+              <option>Di Luar Jam Absen</option>
+              <option>Tanpa Jam Masuk</option>
+              <option>Izin</option>
+              <option>Sakit</option>
+            </select>
+          </div>
+          <div>
+            <label>Mode Rekap</label>
+            <select id="fm2">
+              <option value="siswa">Rekap per siswa</option>
+              <option value="kelas">Rekap per kelas</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fbtns">
+          <button class="btn" id="pr">🖨 Cetak</button>
+          <button class="btn2" id="c1">📥 Rekap ke Excel</button>
+          <button class="btn2" id="c2">📥 Catatan ke Excel</button>
+        </div>
+      </div>
+    </details>
+
+    <div class="sum" id="sm"></div>
+
+    <details class="acc" id="acc-rk" open>
+      <summary>
+        <span class="acc-ic">📊</span>
+        <span class="acc-t">
+          <b>Rekap</b>
+          <small id="rk-sum">Ringkasan kehadiran</small>
+        </span>
+        <span class="acc-ar">▼</span>
+      </summary>
+      <div class="acc-b sc" id="rk"></div>
+    </details>
+
+    <details class="acc" id="acc-dt">
+      <summary>
+        <span class="acc-ic">📋</span>
+        <span class="acc-t">
+          <b>Catatan Absen</b>
+          <small id="dt-sum">Detail catatan kehadiran</small>
+        </span>
+        <span class="acc-ar">▼</span>
+      </summary>
+      <div class="acc-b sc" id="dt"></div>
+    </details>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="v-adm" hidden></section>
+</main>
+
+<dialog id="dl"></dialog>
+<dialog id="pd"></dialog>
+<dialog id="md"></dialog>
+<dialog id="camd">
+  <video id="vid" autoplay muted playsinline></video>
+  <div class="row two">
+    <button class="btn2" id="camf">🔄 Ganti Kamera</button>
+    <button class="btn dg" id="camx">Tutup</button>
+  </div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s),
+H=(e,h)=>e.innerHTML=h,
+E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),
+ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
+hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+let db,S={},tab='absen',un=false,am='main',shown=false,rf,rt,rp='h',LC=[],LCH=[],LR=[],LX=[];
+let admOpen={};
+
+const open=()=>new Promise((r,j)=>{
+  const q=indexedDB.open('absensi',2);
+  q.onupgradeneeded=e=>{
+    const d=q.result;
+    if(e.oldVersion<1){
+      d.createObjectStore('s',{keyPath:'id'});
+      d.createObjectStore('a',{keyPath:'k',autoIncrement:true});
+      d.createObjectStore('c',{keyPath:'k'});
+    }
+    const a=q.transaction.objectStore('a');
+    if(!a.indexNames.contains('tgl'))a.createIndex('tgl','tgl');
+    if(!a.indexNames.contains('idt'))a.createIndex('idt',['id','tgl']);
+  };
+  q.onsuccess=()=>{db=q.result;db.onversionchange=()=>{db.close();location.reload()};r()};
+  q.onerror=()=>j(q.error);
+});
+
+const tx=(st,m,f)=>new Promise((res,rej)=>{
+  const t=db.transaction(st,m),q=f(t.objectStore(st));
+  t.oncomplete=()=>res(q&&q.result);
+  t.onerror=rej;
+});
+const all=st=>tx(st,'readonly',o=>o.getAll()),
+put=(st,v)=>tx(st,'readwrite',o=>o.put(v)),
+del=(st,k)=>tx(st,'readwrite',o=>o.delete(k)),
+get=(st,k)=>tx(st,'readonly',o=>o.get(k)),
+clr=st=>tx(st,'readwrite',o=>o.clear());
+const byIdTgl=(i,d)=>tx('a','readonly',o=>o.index('idt').get([i,d])),
+byTgl=(a,b)=>tx('a','readonly',o=>o.index('tgl').getAll(IDBKeyRange.bound(a,b))),
+hasHist=i=>tx('a','readonly',o=>o.index('idt').count(IDBKeyRange.bound([i,''],[i,'\uffff'])));
+const putMany=(st,arr)=>new Promise((res,rej)=>{
+  const t=db.transaction(st,'readwrite'),o=t.objectStore(st);
+  arr.forEach(v=>o.put(v));
+  t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error);
+});
+const setS=(k,v)=>{S[k]=v;return put('c',{k,v})};
+
+/* auth: PIN & jawaban pemulihan disimpan sebagai hash, tidak ikut cadangan */
+const AUTH=['pin','pinH','pinDef','salt','ra','raH','rq','fcp','lkp','fcr','lkr'];
+const SK=[],SH=[];
+(()=>{
+  for(let n=2;SK.length<64;n++){
+    let p=1;
+    for(let i=2;i*i<=n;i++)if(n%i==0){p=0;break}
+    if(p){
+      if(SH.length<8)SH.push(Math.floor((Math.sqrt(n)%1)*4294967296));
+      SK.push(Math.floor((Math.cbrt(n)%1)*4294967296));
+    }
+  }
+})();
+
+function sha256(s){
+  const m=[...new TextEncoder().encode(s)],l=m.length*8;
+  m.push(128);
+  while(m.length%64!=56)m.push(0);
+  for(const v of[Math.floor(l/4294967296),l>>>0])
+    for(let i=24;i>=0;i-=8)m.push((v>>>i)&255);
+  const h=SH.slice(),w=new Array(64),R=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<m.length;o+=64){
+    for(let i=0;i<16;i++)w[i]=(m[o+4*i]<<24)|(m[o+4*i+1]<<16)|(m[o+4*i+2]<<8)|m[o+4*i+3];
+    for(let i=16;i<64;i++){
+      const a=w[i-15],b=w[i-2];
+      w[i]=(w[i-16]+(R(a,7)^R(a,18)^(a>>>3))+w[i-7]+(R(b,17)^R(b,19)^(b>>>10)))|0;
+    }
+    let[a,b,c,d,e,f,g,k]=h;
+    for(let i=0;i<64;i++){
+      const t1=(k+(R(e,6)^R(e,11)^R(e,25))+((e&f)^(~e&g))+SK[i]+w[i])|0,
+      t2=((R(a,2)^R(a,13)^R(a,22))+((a&b)^(a&c)^(b&c)))|0;
+      k=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+    }
+    [a,b,c,d,e,f,g,k].forEach((v,i)=>h[i]=(h[i]+v)|0);
+  }
+  return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+const hp=(p,salt)=>{let h=p+'|'+salt;for(let i=0;i<2000;i++)h=sha256(h+salt);return h};
+
+async function initAuth(){
+  if(!S.salt)await setS('salt',Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join(''));
+  if(!S.pinH){const p=S.pin||'1234';await setS('pinH',hp(p,S.salt));await setS('pinDef',p=='1234'?1:0)}
+  if(S.pin!=null){delete S.pin;await del('c','pin')}
+  if(S.ra){await setS('raH',hp(nz(S.ra),S.salt));delete S.ra;await del('c','ra')}
+  if(!S.firstUse)await setS('firstUse',ymd(new Date()));
+}
+
+function restore(d,keep){
+  return new Promise((res,rej)=>{
+    const t=db.transaction(['s','a','c'],'readwrite');
+    t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error);
+    try{
+      for(const st of['s','a','c']){
+        const o=t.objectStore(st);
+        o.clear();
+        for(const v of d[st])if(!(st=='c'&&AUTH.includes(v.k)))o.put(v);
+      }
+      for(const x of keep)t.objectStore('c').put(x);
+    }catch(e){try{t.abort()}catch{}rej(e)}
+  });
+}
+
+/* istilah kustom */
+const DEF={
+  siswa:'Siswa',kelas:'Kelas',instansi:'instansi',judul:'Absensi Offline',
+  idInst:()=>'Identitas '+cap(t('instansi')),
+  namaInst:()=>'Nama '+t('instansi').toLowerCase(),
+  alamat:'Alamat',telp:'Telepon',
+  izinJudul:'Izin / Sakit',izinTgl:'Tanggal',izinJenis:'Jenis',izinAlasan:'Alasan',izinSimpan:'Simpan',
+  tambah:'Tambah',edit:'Edit',hapus:'Hapus',simpan:'Simpan',batal:'Batal',
+  judulTambah:()=>t('tambah')+' '+t('siswa'),
+  judulEdit:()=>t('edit')+' '+t('siswa'),
+  menuData:'Data'
+};
+const dflt=k=>typeof DEF[k]=='function'?DEF[k]():DEF[k];
+const t=k=>((S.terms&&S.terms[k]||'')+'').trim()||dflt(k);
+const lw=k=>t(k).toLowerCase();
+function applyTerms(){$('#ttl').textContent=t('judul');document.title=t('judul');$('#nd').textContent='👥 '+t('menuData')}
+
+/* warna */
+const COL0={p:'#4f46e5',ok:'#10b981',dup:'#f59e0b',bad:'#ef4444',wrn:'#f97316'};
+const colOf=k=>{const v=S.col&&S.col[k];return/^#[0-9a-f]{6}$/i.test(v||'')?v:COL0[k]};
+const ink=h=>{const n=parseInt(h.slice(1),16);return(((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000)>=150?'#111827':'#ffffff'};
+function applyColors(){
+  const r=document.documentElement.style;
+  for(const k in COL0){
+    const c=colOf(k);
+    r.setProperty('--'+k,c);
+    r.setProperty('--'+k+'t',ink(c));
+  }
+  document.querySelector('meta[name=theme-color]').content=colOf('p');
+}
+
+/* bunyi berjenjang */
+const BP={g:[.2,1500],o:[.35,1200],y:[.5,1000],r:[1,500]};
+let AC;
+function beep(d,f){
+  try{
+    AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    if(AC.state=='suspended')AC.resume();
+    const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;
+    o.type='square';o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,n);
+    g.gain.exponentialRampToValueAtTime(.2,n+.01);
+    g.gain.setValueAtTime(.2,n+d-.02);
+    g.gain.exponentialRampToValueAtTime(.0001,n+d);
+    o.connect(g);g.connect(AC.destination);
+    o.start(n);o.stop(n+d+.02);
+  }catch{}
+}
+
+/* pop up */
+function pop(text,o={}){
+  return new Promise(res=>{
+    const d=$('#md'),{title='Perhatian',yes='OK',no=null}=o;
+    H(d,`<div class="mh">⚠ ${E(title)}</div><p>${E(text)}</p><div class="row">${no?`<button class="btn2" id="mn">${E(no)}</button>`:''}<button class="btn" id="my">${E(yes)}</button></div>`);
+    const f=v=>{d.close();res(v)};
+    $('#my').onclick=()=>f(true);
+    if(no)$('#mn').onclick=()=>f(false);
+    d.oncancel=e=>{e.preventDefault();f(false)};
+    d.showModal();$('#my').focus();
+  });
+}
+
+/* PIN */
+let pinUntil=0;
+const PG=6e5,nz=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+const lk=k=>Math.ceil(Math.max(0,(S['lk'+k]||0)-Date.now())/6e4);
+async function bad(k){
+  const n=(S['fc'+k]||0)+1;
+  if(n>=5){await setS('fc'+k,0);await setS('lk'+k,Date.now()+3e5)}
+  else await setS('fc'+k,n);
+}
+async function tryPin(v){
+  if(lk('p'))return'Terlalu banyak percobaan. Tunggu '+lk('p')+' menit.';
+  if(hp(v,S.salt)==S.pinH){if(S.fcp)await setS('fcp',0);return''}
+  await bad('p');
+  return lk('p')?'Terlalu banyak percobaan. Tunggu 5 menit.':'PIN salah, coba lagi.';
+}
+async function setPin(p){await setS('pinH',hp(p,S.salt));await setS('pinDef',0)}
+
+function askPin(){
+  if(Date.now()<pinUntil)return Promise.resolve(true);
+  return new Promise(res=>{
+    const d=$('#pd');
+    H(d,`<h3>🔐 PIN admin</h3>
+      <input id="pp" type="password" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN">
+      <p class="perr" id="pe"></p>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn2" id="pf" type="button" style="margin-right:auto">Lupa PIN?</button>
+        <button class="btn2" id="pn">Batal</button>
+        <button class="btn" id="po">OK</button>
+      </div>`);
+    const f=v=>{d.close();res(v)},
+    ok=async()=>{
+      const m=await tryPin($('#pp').value);
+      if(!m){pinUntil=Date.now()+PG;f(true)}
+      else{$('#pp').value='';$('#pe').textContent=m;$('#pp').focus()}
+    };
+    $('#po').onclick=ok;
+    $('#pn').onclick=()=>f(false);
+    $('#pf').onclick=async()=>{d.close();await recPin();res(false)};
+    $('#pp').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();ok()}};
+    d.oncancel=e=>{e.preventDefault();f(false)};
+    d.showModal();$('#pp').focus();
+  });
+}
+
+function recPin(){
+  return new Promise(res=>{
+    const d=$('#pd'),f=v=>{d.close();res(v)};
+    H(d,S.raH?`<h3>🔓 Pulihkan PIN</h3><p>${E(S.rq)}</p>
+      <input id="rj" type="password" autocomplete="off" placeholder="Jawaban">
+      <label>PIN baru (min. 4 angka)</label>
+      <input id="rn" type="password" inputmode="numeric" autocomplete="off">
+      <p class="perr" id="re"></p>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn2" id="rb">Batal</button>
+        <button class="btn" id="rs">Simpan PIN</button>
+      </div>`
+    :`<h3>🔓 Pulihkan PIN</h3><p>Pemulihan belum diatur di perangkat ini.</p>
+      <div class="row" style="justify-content:flex-end"><button class="btn" id="rb">Tutup</button></div>`);
+    $('#rb').onclick=()=>f(false);
+    d.oncancel=e=>{e.preventDefault();f(false)};
+    if(S.raH)$('#rs').onclick=async()=>{
+      const e=$('#re'),p=$('#rn').value;
+      if(lk('r'))return e.textContent='Terlalu banyak percobaan. Tunggu '+lk('r')+' menit.';
+      if(hp(nz($('#rj').value),S.salt)!=S.raH){await bad('r');return e.textContent=lk('r')?'Terlalu banyak percobaan. Tunggu 5 menit.':'Jawaban salah.'}
+      if(p.length<4)return e.textContent='PIN minimal 4 karakter.';
+      await setS('fcr',0);
+      await setPin(p);f(true);
+      pop('PIN berhasil diganti. Masuk dengan PIN baru.',{title:'Info'});
+    };
+    d.showModal();$('#rj,#rb').focus();
+  });
+}
+
+/* csv */
+function csv(name,head,rows){
+  const q=c=>{
+    let s=String(c??'');
+    if(typeof c=='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;
+    return'"'+s.replace(/"/g,'""')+'"';
+  };
+  const b=new Blob(['\ufeffsep=,\r\n'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),
+  a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=name;a.click();
+  setS('lastExp',ymd(new Date()).slice(0,7));
+}
+function tbl(cls,cols,h,r){
+  const w=cols.reduce((a,b)=>a+b,0)+140;
+  return `<table class="fx ${cls}" style="min-width:${w}px"><colgroup>${cols.map(c=>c?`<col style="width:${c}px">`:'<col>').join('')}</colgroup>
+  <thead><tr>${h.map(x=>`<th>${E(x)}</th>`).join('')}</tr></thead>
+  <tbody>${r.map(x=>`<tr>${x.map(c=>`<td>${c&&c.h!==undefined?c.h:E(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+/* splash & panduan */
+function splash(){
+  $('#spl').hidden=!S.logo;
+  if(S.logo)$('#spl').src=S.logo;
+  const v={spn:S.nama||t('judul'),spa:S.alamat,spt:S.telp};
+  for(const i in v){$('#'+i).textContent=v[i]||'';$('#'+i).hidden=!v[i]}
+}
+function guide(){
+  H($('#dl'),`<h3>🛡️ Panduan Keamanan & Privasi</h3>
+  <p class="warn">DILARANG menyimpan nomor KTP, NIK, atau nomor Kartu Keluarga di aplikasi ini (nomor ID, nama, ${E(lw('kelas'))}, maupun keterangan). Data ini sangat berbahaya bila bocor: bisa dipakai untuk penipuan dan pencurian identitas. Gunakan nomor ID khusus absen, misalnya nomor kartu pelajar/anggota atau nomor urut buatan ${E(lw('instansi'))}.</p>
+  <ul>
+    <li>Jangan simpan data sensitif lain: nomor rekening, kata sandi, data kesehatan rinci. Simpan hanya nomor ID, nama, ${E(lw('kelas'))}, dan keterangan seperlunya.</li>
+    <li><b>Barcode dibuat di luar aplikasi:</b> misalnya Excel dengan font Code 39/Code 128 atau situs pembuat barcode massal, lalu cetak. Nomor bebas, harus sama dengan nomor di menu ${E(t('menuData'))} dan tidak kembar.</li>
+    <li>Pasang kunci layar/kata sandi di perangkat, jangan biarkan dipakai orang lain, rahasiakan PIN admin.</li>
+    <li>Buat cadangan rutin dan simpan di tempat aman. Data bisa hilang bila browser atau data situs dibersihkan.</li>
+  </ul>
+  <p><b>PIN awal 1234, segera ubah di menu Admin.</b> Atur juga pertanyaan pemulihan PIN di menu Admin.</p>
+  <button class="btn" onclick="$('#dl').close()" style="width:100%">Saya Mengerti</button>`);
+  $('#dl').showModal();
+  setS('guide',1);
+}
+
+/* navigasi */
+async function show(x){
+  if(x=='lap'){
+    if(Date.now()>=pinUntil&&!await askPin())return;
+    un=true;
+    const f=$('#acc-flt'),d=$('#acc-dt');
+    if(f)f.open=false;
+    if(d)d.open=false;
+  }
+  if(x=='adm'){
+    admOpen={};am='main';
+  }
+  tab=x;
+  sessionStorage.tab=x;
+  if(x!='siswa')shown=false;
+  if(x!='lap')['#sm','#rk','#dt'].forEach(q=>$(q).innerHTML='');
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!='v-'+x);
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==x));
+  ({absen:rAbsen,siswa:rSiswa,lap:rLap,adm:rAdm})[x]();
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+/* kamera */
+async function cam(cb){
+  if(!('BarcodeDetector'in window)){
+    await pop('Scan kamera tidak didukung browser ini. Ketik nomor manual atau pakai scanner.');
+    return;
+  }
+  let st,fm=S.cf=='user'?'user':'environment',on=1;
+  const v=$('#vid'),d=$('#camd'),bd=new BarcodeDetector();
+  const start=async()=>{
+    if(st)st.getTracks().forEach(t=>t.stop());
+    try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:fm}}})}catch{return false}
+    v.srcObject=st;return true;
+  };
+  if(!await start()){await pop('Kamera tidak bisa dibuka.');return}
+  d.showModal();
+  const stop=()=>{on=0;st.getTracks().forEach(t=>t.stop());if(d.open)d.close()};
+  $('#camx').onclick=stop;
+  d.onclose=stop;
+  $('#camf').onclick=async()=>{
+    const n=fm=='user'?'environment':'user',o=fm;
+    fm=n;
+    if(await start())setS('cf',fm);
+    else{fm=o;await start()}
+  };
+  (async()=>{
+    while(on){
+      try{
+        const r=await bd.detect(v);
+        if(r.length){const x=r[0].rawValue;stop();cb(x);return}
+      }catch{}
+      await new Promise(r=>setTimeout(r,250));
+    }
+  })();
+}
+
+/* absen */
+const foc=()=>{if(tab=='absen'&&S.mode!='kamera'&&!document.querySelector('dialog[open]'))$('#scan').focus()};
+const mode=()=>S.auto===false?(S.aktif=='pulang'?'pulang':'masuk'):(hm(new Date())>=S.pMulai?'pulang':'masuk');
+function chip(){$('#mc').textContent='Mode aktif: '+(mode()=='pulang'?'Pulang':'Masuk')+(S.auto===false?'':' (otomatis)')}
+function bak(){
+  const e=$('#bk'),d=S.lastBak||S.firstUse||ymd(new Date()),
+  n=Math.floor((new Date(ymd(new Date())+'T00:00')-new Date(d+'T00:00'))/864e5);
+  e.hidden=n<7;
+  if(n>=7)e.textContent='💾 '+(S.lastBak?'Cadangan terakhir '+n+' hari lalu.':'Belum pernah cadangkan data ('+n+' hari sejak mulai).')+' Buka Admin → Cadangan.';
+}
+function rAbsen(){chip();bak();foc();recent()}
+async function recent(){
+  const tg=ymd(new Date()),a=(await byTgl(tg,tg)).sort((x,y)=>y.k-x.k).slice(0,8);
+  H($('#rc'),a.length?`<div class="card"><h3>Terakhir hari ini</h3>${a.map(x=>`<div class="item top"><span class="nm">${E(x.nama)} <small>${E(x.kelas)}</small></span><span class="rt"><b>${E(x.jam)}${x.jam2?'→'+E(x.jam2):''}</b><br><small>${E(x.status)}</small></span></div>`).join('')}</div>`:'');
+}
+const TRI='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
+function idle(){const r=$('#res');r.className='res idle';r.textContent='Siap scan';foc()}
+function errFb(){
+  const r=$('#res');
+  r.className='res r';
+  H(r,'<div class="r1"><b class="bd">Gagal menyimpan. Coba scan lagi.</b></div><div class="r2"></div><div class="r3"></div>');
+  beep(...BP.r);clearTimeout(fb.t);fb.t=setTimeout(idle,3000);
+}
+function fb(c,o){
+  const r=$('#res');
+  r.className='res '+c;
+  H(r,o.bad?`<div class="r1">${TRI}<b class="bd">Nomor belum terdaftar</b></div><div class="r2"></div><div class="r3"></div>`:`<div class="r1"><b>${E(o.nama)}</b></div><div class="r2"><span class="k">${E(o.kelas)}</span><span class="j">${E(o.jam)}</span></div><div class="r3">${E(o.st)}</div>`);
+  beep(...BP[c]);$('#scan').value='';recent();
+  clearTimeout(fb.t);fb.t=setTimeout(idle,3000);foc();
+}
+async function bump(k){
+  const tg=ymd(new Date());
+  if(!S.cnt||S.cnt.d!=tg)S.cnt={d:tg,m:{}};
+  S.cnt.m[k]=(S.cnt.m[k]||0)+1;
+  await setS('cnt',S.cnt);
+  return S.cnt.m[k];
+}
+async function absen(id){
+  id=String(id||'').trim();
+  if(!id||absen.b)return;
+  absen.b=1;
+  try{
+    const s=await get('s',id);
+    if(!s)return fb('r',{bad:1});
+    const n=new Date(),tg=ymd(n),j=hm(n),pl=mode()=='pulang',
+    cn=await bump(id+(pl?'|p':'|m')),ex=await byIdTgl(id,tg),
+    dup=(st,jam)=>fb(cn>=3?'r':'y',{nama:s.nama,kelas:s.kelas,jam,st:cn>=3?st+' · scan ke-'+cn:st});
+    if(ex&&(ex.status=='Izin'||ex.status=='Sakit'))return dup('Hari ini: '+ex.status,ex.jam);
+    if(pl){
+      if(ex&&ex.jam2)return dup('Sudah pulang',ex.jam2);
+      if(j<S.pMulai)return fb('y',{nama:s.nama,kelas:s.kelas,jam:j,st:'Belum jam pulang ('+S.pMulai+')'});
+      const ps=j>S.pSelesai?'Di Luar Jam Pulang':j<S.pBatas?'Pulang Cepat':'Tepat Waktu';
+      if(ex){ex.jam2=j;ex.ps=ps;await put('a',ex)}
+      else await put('a',{tgl:tg,jam:'-',jam2:j,id,nama:s.nama,kelas:s.kelas,status:'Tanpa Jam Masuk',ps});
+      return fb(ps=='Tepat Waktu'?'g':'o',{nama:s.nama,kelas:s.kelas,jam:j,st:'Pulang: '+ps});
+    }
+    if(ex)return dup('Sudah absen hari ini',ex.jam);
+    if(j<S.mulai)return fb('y',{nama:s.nama,kelas:s.kelas,jam:j,st:'Belum jam absen ('+S.mulai+')'});
+    const st=j>S.selesai?'Di Luar Jam Absen':j<=S.batas?'Tepat Waktu':'Terlambat';
+    await put('a',{tgl:tg,jam:j,id,nama:s.nama,kelas:s.kelas,status:st});
+    fb(st=='Tepat Waktu'?'g':'o',{nama:s.nama,kelas:s.kelas,jam:j,st:'Hadir: '+st});
+  }catch{errFb()}finally{absen.b=0}
+}
+$('#scan').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();absen(e.target.value)}});
+$('#go').onclick=()=>absen($('#scan').value);
+$('#cam').onclick=()=>cam(absen);
+document.addEventListener('click',()=>{setTimeout(foc,60);if(pinUntil&&tab!='absen')pinUntil=Date.now()+PG});
+$('#scan').addEventListener('blur',()=>setTimeout(foc,150));
+
+/* data */
+const sortN=(a,b)=>a.nama.localeCompare(b.nama,'id',{sensitivity:'base'})||String(a.id).localeCompare(String(b.id));
+async function rSiswa(){
+  $('#shw').textContent=shown?'Sembunyikan':'Tampilkan';
+  $('#add').textContent='+ '+t('tambah');
+  $('#q').placeholder='Cari nama / '+lw('kelas')+' / nomor';
+  if(!shown)return H($('#sl'),'<p class="mut" style="text-align:center;margin:8px">🔒 Daftar disembunyikan demi privasi. Tekan Tampilkan (perlu PIN admin).</p>');
+  const q=$('#q').value.toLowerCase(),a=(await all('s')).filter(x=>(x.id+x.nama+x.kelas).toLowerCase().includes(q)).sort(sortN);
+  H($('#sl'),`<small class="mut" style="display:block;margin-bottom:6px">${a.length} ${E(lw('siswa'))}</small>`+a.map(x=>`<div class="item top"><span class="nm2"><b>${E(x.nama)}</b><br><small>${E(x.kelas)} · ${E(x.id)}${x.ket?' · '+E(x.ket):''}</small></span><span class="act"><button class="btn2" data-a="e" data-i="${E(x.id)}">${E(t('edit'))}</button><button class="btn dg" data-a="h" data-i="${E(x.id)}">${E(t('hapus'))}</button></span></div>`).join(''));
+}
+$('#q').oninput=rSiswa;
+$('#shw').onclick=async()=>{
+  if(shown){shown=false;return rSiswa()}
+  if(await askPin()){shown=true;rSiswa()}
+};
+$('#add').onclick=async()=>{if(await askPin())fsw()};
+
+function parseCsv(t){
+  t=t.replace(/^\ufeff/,'').replace(/^sep=.\r?\n/i,'');
+  const fl=t.split(/\r?\n/)[0],
+  dl=[';','\t',','].reduce((b,c)=>fl.split(c).length>fl.split(b).length?c:b),
+  rows=[];let r=[],c='',q=0;
+  for(let i=0;i<t.length;i++){
+    const ch=t[i];
+    if(q){
+      if(ch=='"'){
+        if(t[i+1]=='"'){c+='"';i++}else q=0;
+      }else c+=ch;
+    }else if(ch=='"')q=1;
+    else if(ch==dl){r.push(c);c=''}
+    else if(ch=='\n'||ch=='\r'){
+      if(ch=='\r'&&t[i+1]=='\n')i++;
+      r.push(c);c='';rows.push(r);r=[];
+    }else c+=ch;
+  }
+  if(c!=''||r.length){r.push(c);rows.push(r)}
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+$('#imc').onclick=async()=>{if(await askPin())$('#icf').click()};
+$('#icf').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';
+  if(!f)return;
+  const buf=await f.arrayBuffer();
+  let tt0=new TextDecoder('utf-8').decode(buf);
+  if(tt0.includes('\ufffd'))tt0=new TextDecoder('windows-1252').decode(buf);
+  const rows=parseCsv(tt0);
+  if(rows.length&&/^nama/i.test((rows[0][1]||'').trim()))rows.shift();
+  const seen=new Set(),ok=[];let bd=0;
+  for(const x of rows){
+    const id=(x[0]||'').trim(),nama=(x[1]||'').trim(),kelas=(x[2]||'').trim();
+    if(!id||!nama||!kelas||seen.has(id)){bd++;continue}
+    seen.add(id);ok.push({id,nama,kelas,ket:(x[3]||'').trim()});
+  }
+  if(!ok.length)return pop('Tidak ada baris valid. Format: Nomor, Nama, Kelas, Keterangan (opsional).');
+  const old=new Map((await all('s')).map(x=>[x.id,x])),td=ymd(new Date());
+  let nw=0,hs=0;const mg=[];
+  for(const x of ok){
+    const o=old.get(x.id);
+    if(o)mg.push({...o,nama:x.nama,kelas:x.kelas,ket:x.ket||o.ket||''});
+    else{nw++;if(await hasHist(x.id))hs++;mg.push({...x,dibuat:td})}
+  }
+  if(!await pop(nw+' '+lw('siswa')+' baru, '+(ok.length-nw)+' diperbarui (nama dan '+lw('kelas')+' ditimpa), '+bd+' baris dilewati (kosong/ganda).'+(hs?' '+hs+' nomor baru punya riwayat absen lama dan akan tergabung.':'')+' Lanjut?',{title:'Impor CSV',yes:'Impor',no:'Batal'}))return;
+  await putMany('s',mg);shown=true;rSiswa();
+};
+$('#kb').onclick=async()=>{
+  if(!await askPin())return;
+  const ks=[...new Set((await all('s')).map(x=>x.kelas))].sort();
+  if(!ks.length)return pop('Belum ada data.');
+  H($('#dl'),`<form id="fm"><h3>Pindah ${E(lw('kelas'))} massal</h3>
+    <label>Dari ${E(lw('kelas'))}</label>
+    <select id="kd">${ks.map(k=>`<option>${E(k)}</option>`).join('')}</select>
+    <label>Ke ${E(lw('kelas'))} (baru)</label>
+    <input id="kt" list="kl2" required autocomplete="off">
+    <datalist id="kl2">${(S.kelas||[]).map(k=>`<option>${E(k)}</option>`).join('')}</datalist>
+    <div class="row"><button type="button" class="btn2" id="fx">${E(t('batal'))}</button><button class="btn">Pindahkan</button></div>
+  </form>`);
+  $('#dl').showModal();
+  $('#fx').onclick=()=>$('#dl').close();
+  $('#fm').onsubmit=async e=>{
+    e.preventDefault();
+    const a=$('#kd').value,b=$('#kt').value.trim();
+    if(!b||a==b)return;
+    const l=(await all('s')).filter(x=>x.kelas==a);
+    $('#dl').close();
+    if(!await pop(l.length+' '+lw('siswa')+' dari "'+a+'" dipindah ke "'+b+'". Lanjut?',{title:'Pindah '+t('kelas'),yes:'Pindahkan',no:'Batal'}))return;
+    await putMany('s',l.map(x=>({...x,kelas:b})));rSiswa();
+  };
+};
+$('#sl').onclick=async e=>{
+  const b=e.target.closest('button[data-a]');
+  if(!b)return;
+  const i=b.dataset.i,a=b.dataset.a;
+  if(!await askPin())return;
+  a=='e'?fsw(i):hs(i);
+};
+async function fsw(id){
+  const o=id?await get('s',id):null;
+  H($('#dl'),`<form id="fm"><h3>${E(o?t('judulEdit'):t('judulTambah'))}</h3>
+    <label>Nomor ID / barcode (ketik, scan kamera, atau scanner)</label>
+    <div class="row">
+      <input id="fi" value="${E(o?.id)}" ${o?'readonly':''} required autocomplete="off">
+      <button type="button" class="btn" id="fc" style="flex:none">📷</button>
+    </div>
+    <label>Nama</label><input id="fn" value="${E(o?.nama)}" required>
+    <label>${E(t('kelas'))}</label>
+    <input id="fk3" list="kl" value="${E(o?.kelas)}" required>
+    <datalist id="kl">${(S.kelas||[]).map(k=>`<option>${E(k)}</option>`).join('')}</datalist>
+    <label>Keterangan / nomor induk (opsional)</label>
+    <input id="ft" value="${E(o?.ket)}">
+    <p class="soft">⚠ Jangan tulis KTP, NIK, KK, atau info sensitif.</p>
+    <div class="row">
+      <button type="button" class="btn2" id="fx">${E(t('batal'))}</button>
+      <button class="btn">${E(t('simpan'))}</button>
+    </div>
+  </form>`);
+  $('#dl').showModal();
+  $('#fx').onclick=()=>$('#dl').close();
+  if(!o)$('#fi').focus();
+  $('#fi').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('#fn').focus()}};
+  $('#fc').onclick=()=>cam(v=>{$('#fi').value=v;$('#fn').focus()});
+  $('#fm').onsubmit=async e=>{
+    e.preventDefault();
+    const i=$('#fi').value.trim();
+    if(!i)return;
+    if(!o&&await get('s',i)){await pop('Nomor ini sudah digunakan');return}
+    if(!o&&await hasHist(i)&&!await pop('Nomor ini pernah dipakai dan masih punya riwayat absen. Orang baru akan tergabung dengan riwayat lama. Lanjut?',{title:'Nomor pernah dipakai',yes:'Lanjut',no:'Batal'}))return;
+    const n={id:i,nama:$('#fn').value.trim(),kelas:$('#fk3').value.trim(),ket:$('#ft').value.trim()},
+    dd=o?o.dibuat:ymd(new Date());
+    if(dd)n.dibuat=dd;
+    await put('s',n);$('#dl').close();rSiswa();
+  };
+}
+async function hs(id){
+  if(await pop(t('hapus')+' '+lw('siswa')+' ini? Catatan absen lama tetap ada.',{title:t('hapus'),yes:t('hapus'),no:t('batal')})){
+    await del('s',id);rSiswa();
+  }
+}
+
+/* laporan */
+async function rLap(){
+  const ks=[...new Set((await all('s')).map(x=>x.kelas))].sort(),cur=$('#fk').value;
+  H($('#fk'),`<option value="">Semua ${E(lw('kelas'))}</option>`+ks.map(k=>`<option>${E(k)}</option>`).join(''));
+  $('#fk').value=cur;
+  const nw=ymd(new Date());
+  if(!rf){rf=rt=nw;rp='h'}
+  else if(rp&&rp!='l'&&rt!=nw){
+    rf=rt=nw;rp='h';
+  }
+  $('#arc').hidden=!((S.lastExp||'')<ymd(new Date()).slice(0,7));
+  lap();
+}
+async function lap(){
+  const f=rf,tt=rt,k=$('#fk').value,st=$('#fs').value,m=$('#fm2').value;
+  if(!f||!tt)return;
+  $('#f0').value=f;$('#f1').value=tt;
+  $('#per').textContent=f==tt?'':'Periode: '+f+' s/d '+tt;
+  document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p==rp));
+
+  const AL=await all('s'),ids=new Set(AL.map(x=>x.id)),
+  SS=AL.filter(x=>!k||x.kelas==k).sort((a,b)=>a.kelas.localeCompare(b.kelas)||a.nama.localeCompare(b.nama)),
+  idk=new Set(SS.map(x=>x.id));
+  const A=(await byTgl(f,tt)).filter(x=>!k||x.kelas==k||idk.has(x.id));
+  const rows=A.filter(x=>!st||x.status==st).sort((a,b)=>(b.tgl+b.jam).localeCompare(a.tgl+a.jam));
+  const now=new Date(),td=ymd(now),fin=d=>d<td||(d==td&&hm(now)>=S.selesai);
+  const LB=new Set((S.libur||'').split(/[,\s]+/).filter(Boolean));
+  const days=[];
+  for(let d=new Date(f+'T00:00');ymd(d)<=tt&&days.length<1100;d.setDate(d.getDate()+1))
+    if(d.getDay()%6&&!LB.has(ymd(d))&&fin(ymd(d)))days.push(ymd(d));
+
+  const mk=(n,kl,r,tk,x)=>{
+    const c=q=>r.filter(y=>y.status==q).length;
+    return{n,k:kl,h:r.filter(y=>y.status!='Izin'&&y.status!='Sakit').length,tl:c('Terlambat'),iz:c('Izin'),sk:c('Sakit'),tk,x};
+  };
+  let R=SS.map(s=>{
+    const r=A.filter(x=>x.id==s.id),ds=new Set(r.map(x=>x.tgl));
+    return mk(s.nama,s.kelas,r,days.filter(d=>!ds.has(d)&&(!s.dibuat||d>=s.dibuat)).length);
+  });
+  const og={};A.forEach(x=>{if(!ids.has(x.id))(og[x.id]=og[x.id]||[]).push(x)});
+  Object.values(og).forEach(r=>R.push(mk(r[0].nama+' (dihapus)',r[0].kelas,r,0,1)));
+
+  if(m=='kelas'){
+    const g={};
+    R.forEach(r=>{
+      const o=g[r.k]=g[r.k]||{n:0,k:r.k,h:0,tl:0,iz:0,sk:0,tk:0};
+      ['h','tl','iz','sk','tk'].forEach(x=>o[x]+=r[x]);
+      if(!r.x)o.n++;
+    });
+    R=Object.values(g);
+  }
+  const T=x=>R.reduce((a,r)=>a+r[x],0);
+
+  H($('#sm'),[
+    ['Hadir',T('h'),'var(--ok)'],
+    ['Terlambat',T('tl'),'var(--wrn)'],
+    ['Izin',T('iz'),'var(--p)'],
+    ['Sakit',T('sk'),'#8b5cf6'],
+    ['Tanpa Ket./Belum',T('tk'),'var(--m)']
+  ].map(x=>`<div style="--sc:${x[2]}"><b>${x[1]}</b><span>${x[0]}</span></div>`).join(''));
+
+  LC=R.map(r=>[r.n,r.k,r.h,r.tl,r.iz,r.sk,r.tk]);
+  LCH=[m=='kelas'?'Jumlah '+lw('siswa'):'Nama',t('kelas'),'Hadir','Terlambat','Izin','Sakit','Tanpa Ket.'];
+  H($('#rk'),tbl('rk',[0,72,46,76,42,46,64],LCH,LC)+`<small class="mut" style="display:block;margin-top:8px">Hari kerja dihitung Senin–Jumat, di luar hari libur terdaftar dan hari yang belum selesai (${days.length} hari). "Tanpa Ket." dihitung sejak tanggal siswa didaftarkan.</small>`);
+
+  LR=rows.map(x=>[x.tgl,x.jam+(x.jam2?' – '+x.jam2:''),x.nama,x.kelas,x.id,x.status,x.alasan||'']);
+  LX=rows.map(x=>[x.tgl,x.jam,x.jam2||'',x.nama,x.kelas,x.id,x.status,x.ps||'',x.alasan||'']);
+  const cols=[84,98,0,72,74,88,96],hd=['Tanggal','Jam','Nama',t('kelas'),'Nomor','Status','Alasan'];
+  if(un){cols.push(36);hd.push('')}
+  H($('#dt'),rows.length?tbl('',cols,hd,rows.map((x,i)=>un?[...LR[i],{h:`<button class="btn dg noprint" style="padding:4px 8px" onclick="dk(${x.k})">×</button>`}]:LR[i])):'<p class="mut" style="margin:6px 0">Belum ada catatan.</p>');
+
+  H($('#ph'),`<h2>${E(S.nama||'Laporan Absensi')}</h2><div>${E(S.alamat||'')}</div><b>${f==tt?'Tanggal '+f:'Periode '+f+' s/d '+tt}${k?' · '+E(t('kelas'))+' '+E(k):''}</b>`);
+
+  const fkLab=k||('Semua '+lw('kelas')),fsLab=st||'Semua status';
+  $('#flt-sum').textContent=(f==tt?f:f+' s/d '+tt)+' · '+fkLab+' · '+fsLab;
+  $('#rk-sum').textContent=R.length+' baris · '+T('h')+' hadir · '+T('tl')+' terlambat';
+  $('#dt-sum').textContent=rows.length+' catatan';
+}
+async function dk(k){
+  if(await pop('Hapus catatan ini?',{title:'Hapus',yes:'Hapus',no:'Batal'})){
+    await del('a',k);lap();
+  }
+}
+window.dk=dk;
+
+['fk','fs','fm2'].forEach(i=>$('#'+i).onchange=lap);
+['f0','f1'].forEach(i=>$('#'+i).onchange=()=>{
+  let a=$('#f0').value,b=$('#f1').value;
+  if(!a&&!b)return;
+  a=a||b;b=b||a;
+  if(a>b)[a,b]=[b,a];
+  rf=a;rt=b;rp='';lap();
+});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
+  const n=new Date(),p=b.dataset.p;
+  let s=new Date(n),e=n;
+  if(p=='m')s.setDate(n.getDate()-((n.getDay()+6)%7));
+  if(p=='b')s=new Date(n.getFullYear(),n.getMonth(),1);
+  if(p=='l'){s=new Date(n.getFullYear(),n.getMonth()-1,1);e=new Date(n.getFullYear(),n.getMonth(),0)}
+  rf=ymd(s);rt=ymd(e);rp=p;lap();
+});
+$('#pr').onclick=()=>{
+  document.querySelectorAll('#v-lap details').forEach(d=>d.open=true);
+  setS('lastExp',ymd(new Date()).slice(0,7));
+  print();
+};
+$('#c1').onclick=()=>csv('rekap-'+rf+'.csv',LCH,LC);
+$('#c2').onclick=()=>csv('catatan-'+rf+'.csv',['Tanggal','Jam Masuk','Jam Pulang','Nama',t('kelas'),'Nomor','Status','Status Pulang','Alasan'],LX);
+
+/* admin */
+const TG=[
+  ['Kata umum',['siswa','kelas','instansi','judul']],
+  ['Identitas',['idInst','namaInst','alamat','telp']],
+  ['Izin / Sakit',['izinJudul','izinTgl','izinJenis','izinAlasan','izinSimpan']],
+  ['Tombol & judul form',['tambah','edit','hapus','simpan','batal','judulTambah','judulEdit','menuData']]
+];
+const TL={
+  siswa:'Kata "Siswa" (mis. Karyawan, Anggota)',kelas:'Kata "Kelas" (mis. Divisi, Bagian)',
+  instansi:'Sebutan instansi (mis. sekolah, perusahaan, toko)',
+  judul:'Judul aplikasi di bagian atas (mis. nama sekolah / perusahaan)',
+  idInst:'Judul bagian identitas',namaInst:'Label nama instansi',alamat:'Label alamat',telp:'Label telepon',
+  izinJudul:'Judul bagian Izin / Sakit',izinTgl:'Label tanggal (Izin / Sakit)',
+  izinJenis:'Label jenis (Izin / Sakit)',izinAlasan:'Label alasan (Izin / Sakit)',
+  izinSimpan:'Tombol simpan (Izin / Sakit)',
+  tambah:'Tombol Tambah',edit:'Tombol Edit',hapus:'Tombol Hapus',
+  simpan:'Tombol Simpan (form)',batal:'Tombol Batal (form)',
+  judulTambah:'Judul form tambah',judulEdit:'Judul form edit',menuData:'Nama menu Data'
+};
+
+window.admT=(id,o)=>{admOpen[id]=o};
+
+function termsHTML(){
+  return `<p class="mut" style="margin:0 0 10px">Kosongkan kolom untuk memakai kata bawaan. Label "Nama" dan "Keterangan" tetap.</p>
+  ${TG.map(([g,ks])=>`<h4>${g}</h4>${ks.map(k=>`<label>${E(TL[k])}</label><input data-w="${k}" value="${E(S.terms&&S.terms[k]||'')}" placeholder="${E(dflt(k))}">`).join('')}`).join('')}
+  <div class="row"><button class="btn2" id="tr" type="button">Kembalikan semua kata bawaan</button></div>`;
+}
+
+function bindTerms(){
+  document.querySelectorAll('[data-w]').forEach(i=>i.onchange=async()=>{
+    const o={};
+    document.querySelectorAll('[data-w]').forEach(x=>{const v=x.value.trim();if(v)o[x.dataset.w]=v});
+    await setS('terms',o);
+    applyTerms();splash();
+    document.querySelectorAll('[data-w]').forEach(x=>x.placeholder=dflt(x.dataset.w));
+  });
+  const tr=$('#tr');
+  if(tr)tr.onclick=async()=>{
+    if(await pop('Kembalikan semua istilah ke kata bawaan?',{title:'Kembalikan',yes:'Kembalikan',no:'Batal'})){
+      await setS('terms',{});
+      applyTerms();splash();rAdm();
+    }
+  };
+}
+
+function logoFile(f){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(f),im=new Image();
+    im.onload=()=>{
+      const r=Math.min(1,512/Math.max(im.width,im.height)),
+      w=Math.max(1,Math.round(im.width*r)),h=Math.max(1,Math.round(im.height*r)),
+      c=document.createElement('canvas');
+      c.width=w;c.height=h;
+      const x=c.getContext('2d'),jp=f.type=='image/jpeg';
+      if(jp){x.fillStyle='#fff';x.fillRect(0,0,w,h)}
+      x.drawImage(im,0,0,w,h);
+      URL.revokeObjectURL(u);
+      res(c.toDataURL(jp?'image/jpeg':'image/png',.85));
+    };
+    im.onerror=()=>{URL.revokeObjectURL(u);rej()};
+    im.src=u;
+  });
+}
+
+const accBox=(id,ic,ti,su,body)=>`
+<details class="acc" data-sec="${id}" ${admOpen[id]?'open':''} ontoggle="admT('${id}',this.open)">
+  <summary>
+    <span class="acc-ic">${ic}</span>
+    <span class="acc-t"><b>${E(ti)}</b><small>${E(su)}</small></span>
+    <span class="acc-ar">▼</span>
+  </summary>
+  <div class="acc-b">${body}</div>
+</details>`;
+
+function rAdm(){
+  if(!un&&Date.now()<pinUntil)un=true;
+  if(!un){
+    H($('#v-adm'),`<div class="card">
+      <h3>🔐 Admin</h3>
+      <input id="pin" type="password" inputmode="numeric" placeholder="PIN admin">
+      <div class="row">
+        <button class="btn" id="pok" style="flex:1">Buka</button>
+        <button class="btn2" id="pfa">Lupa PIN?</button>
+      </div>
+    </div>`);
+    $('#pok').onclick=async()=>{
+      const m=await tryPin($('#pin').value);
+      if(!m){un=true;pinUntil=Date.now()+PG;admOpen={};rAdm()}
+      else{$('#pin').value='';await pop(m)}
+    };
+    $('#pfa').onclick=recPin;
+    $('#pin').onkeydown=e=>{if(e.key=='Enter')$('#pok').click()};
+    return;
+  }
+  if(am=='istilah'){am='main';admOpen.istilah=true;return rAdm()}
+
+  const pl=S.aktif=='pulang',au=S.auto!==false;
+  const tm=(k,l)=>`<div><label>${l}</label><input type="time" data-k="${k}" value="${E(S[k])}"></div>`;
+
+  const jamBody=`
+    <div class="sw">
+      <label class="tg"><input type="checkbox" id="sau" ${au?'checked':''}><i></i></label>
+      <span class="l ${au?'on':''}">Mode Masuk/Pulang otomatis menurut jam</span>
+    </div>
+    ${au?'<small class="mut">Mode Pulang aktif mulai jam pulang "Mulai", sebelum itu Masuk. Matikan untuk memilih manual.</small>':`
+    <div class="sw">
+      <span class="l ${pl?'':'on'}">Masuk</span>
+      <label class="tg"><input type="checkbox" id="swm" ${pl?'checked':''}><i></i></label>
+      <span class="l ${pl?'on':''}">Pulang</span>
+    </div>
+    <small class="mut">Mode aktif: <b>${pl?'Pulang':'Masuk'}</b>. Geser tombol untuk mengganti mode.</small>`}
+    <h4>Jam Masuk</h4>
+    <div class="g3">${tm('mulai','Mulai')}${tm('batas','Batas tepat waktu')}${tm('selesai','Selesai')}</div>
+    <h4>Jam Pulang</h4>
+    <div class="g3">${tm('pMulai','Mulai')}${tm('pBatas','Batas tepat waktu')}${tm('pSelesai','Selesai')}</div>
+    <label>Mode scan</label>
+    <select data-k="mode">
+      <option value="keyboard" ${S.mode=='keyboard'?'selected':''}>Scanner / keyboard</option>
+      <option value="kamera" ${S.mode=='kamera'?'selected':''}>Kamera</option>
+    </select>`;
+
+  const instBody=`
+    <label>Logo (PNG atau JPEG, maks. 2 MB, otomatis diperkecil)</label>
+    <input type="file" id="lg" accept="image/png,image/jpeg">
+    <label>${E(t('namaInst'))}</label>
+    <input data-k="nama" value="${E(S.nama)}">
+    <label>${E(t('alamat'))}</label>
+    <input data-k="alamat" value="${E(S.alamat)}">
+    <label>${E(t('telp'))}</label>
+    <input data-k="telp" value="${E(S.telp)}">
+    ${S.logo?'<button class="btn2" id="lgx" style="margin-top:10px">Hapus logo</button>':''}`;
+
+  const kelasBody=`
+    <h4>${E(t('kelas'))} (pisahkan dengan koma)</h4>
+    <textarea data-k="kelas">${E((S.kelas||[]).join(', '))}</textarea>
+    <h4>Hari Libur</h4>
+    <textarea data-k="libur" placeholder="2026-12-25, 2027-01-01">${E(S.libur||'')}</textarea>
+    <small class="mut">Format YYYY-MM-DD, pisahkan dengan koma. Tidak dihitung hari kerja.</small>`;
+
+  const izinBody=`
+    <label>Nomor ID ${E(lw('siswa'))}</label>
+    <input id="zi">
+    <label>${E(t('izinTgl'))}</label>
+    <input type="date" id="zt" value="${ymd(new Date())}">
+    <label>${E(t('izinJenis'))}</label>
+    <select id="zj"><option>Izin</option><option>Sakit</option></select>
+    <label>${E(t('izinAlasan'))}</label>
+    <input id="za" placeholder="mis. demam">
+    <p class="note">⚠ Jangan tulis data kesehatan rinci atau info sensitif.</p>
+    <button class="btn" id="zs">${E(t('izinSimpan'))}</button>`;
+
+  const warnaBody=`
+    ${[['p','Warna utama (bar atas dan tombol)'],['ok','Berhasil tepat waktu'],['dup','Sudah absen'],['bad','Tidak terdaftar (juga scan ketiga dst.)'],['wrn','Terlambat / di luar jam / pop up']].map(([k,l])=>`<div class="cl"><input type="color" data-c="${k}" value="${colOf(k)}"><span>${l}</span></div>`).join('')}
+    <small class="mut">Warna tulisan menyesuaikan otomatis (putih di atas warna gelap, gelap di atas warna terang).</small>
+    <div class="row"><button class="btn2" id="cr" type="button">Kembalikan warna bawaan</button></div>`;
+
+  const pinBody=`
+    ${S.pinDef?'<p class="note">⚠ PIN masih bawaan (1234). Ubah sekarang.</p>':''}
+    <input id="np" type="password" inputmode="numeric" placeholder="PIN baru (min. 4 angka)">
+    <div class="row"><button class="btn" id="npb" type="button">Ubah PIN</button></div>
+    <h4>Pemulihan PIN</h4>
+    ${S.raH?'':'<p class="note">Belum diatur. Atur sekarang agar PIN bisa dipulihkan bila lupa.</p>'}
+    <label>Pertanyaan</label>
+    <input id="rq" value="${E(S.rq)}" placeholder="mis. Nama hewan peliharaan pertama">
+    <label>Jawaban</label>
+    <input id="ra" type="password" autocomplete="off" placeholder="${S.raH?'Isi hanya untuk mengganti jawaban':'Jawaban rahasia'}">
+    <div class="row"><button class="btn2" id="rsv" type="button">Simpan pemulihan</button></div>`;
+
+  const bakBody=`
+    <div class="fbtns" style="margin-top:0">
+      <button class="btn" id="ex" type="button">📤 Ekspor data</button>
+      <button class="btn2" id="im" type="button">📥 Impor data</button>
+      <button class="btn2" id="gd" type="button">📘 Panduan</button>
+    </div>
+    <input type="file" id="imf" accept=".json" hidden>
+    <small id="pst" class="mut" style="display:block;margin-top:10px"></small>
+    <small class="mut" style="display:block;margin-top:6px">Catatan absen bisa dihapus lewat tabel Laporan saat admin terbuka.</small>`;
+
+  H($('#v-adm'),`
+    <div class="card" style="padding:12px 14px">
+      <div class="row" style="margin:0;justify-content:space-between">
+        <div>
+          <b style="font-size:15px">⚙️ Panel Admin</b><br>
+          <small class="mut">${S.pinDef?'⚠ PIN bawaan aktif':'PIN aman'} · ${S.lastBak?'Cadangan: '+S.lastBak:'Belum ada cadangan'}</small>
+        </div>
+        <button class="btn2" id="lk" type="button" style="padding:8px 12px">🔒 Kunci</button>
+      </div>
+    </div>
+    ${accBox('jam','⏰','Jam Absen & Mode Scan',au?'Otomatis menurut jam':'Manual: '+(pl?'Pulang':'Masuk'),jamBody)}
+    ${accBox('inst','🏢',t('idInst'),t('namaInst')+' & logo',instBody)}
+    ${accBox('kelas','🏷️',t('kelas')+' & Hari Libur',(S.kelas||[]).length+' '+lw('kelas')+' terdaftar',kelasBody)}
+    ${accBox('izin','📝',t('izinJudul'),'Input izin/sakit manual',izinBody)}
+    ${accBox('warna','🎨','Warna Aplikasi','Warna utama & status',warnaBody)}
+    ${accBox('istilah','🔤','Kustomisasi Istilah','Ganti nama siswa, kelas, judul',termsHTML())}
+    ${accBox('pin','🔐','PIN & Pemulihan',S.pinDef?'⚠ PIN masih bawaan':'PIN & pertanyaan pemulihan',pinBody)}
+    ${accBox('bak','💾','Cadangan & Privasi','Ekspor/impor, panduan, penyimpanan',bakBody)}
+  `);
+
+  document.querySelectorAll('[data-k]').forEach(i=>i.onchange=()=>{
+    const k=i.dataset.k;
+    setS(k,k=='kelas'?i.value.split(',').map(x=>x.trim()).filter(Boolean):i.value);
+  });
+  if($('#swm'))$('#swm').onchange=e=>setS('aktif',e.target.checked?'pulang':'masuk').then(rAdm);
+  if($('#sau'))$('#sau').onchange=e=>setS('auto',e.target.checked).then(rAdm);
+
+  document.querySelectorAll('[data-c]').forEach(i=>{
+    const k=i.dataset.c;
+    i.oninput=()=>{S.col={...(S.col||{}),[k]:i.value};applyColors()};
+    i.onchange=()=>setS('col',{...(S.col||{}),[k]:i.value});
+  });
+  if($('#cr'))$('#cr').onclick=()=>setS('col',{}).then(()=>{applyColors();rAdm()});
+  if($('#lg'))$('#lg').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    if(f.size>2*1024*1024){e.target.value='';return pop('Logo maksimal 2 MB')}
+    try{await setS('logo',await logoFile(f));splash();rAdm()}
+    catch{pop('Gambar tidak bisa dibaca. Pakai PNG atau JPEG.')}
+  };
+  if($('#lgx'))$('#lgx').onclick=()=>setS('logo','').then(()=>{splash();rAdm()});
+
+  if($('#zs'))$('#zs').onclick=async()=>{
+    const s=await get('s',$('#zi').value.trim());
+    if(!s)return pop('Nomor belum terdaftar');
+    const tg=$('#zt').value;
+    if(!tg)return pop('Tanggal wajib diisi');
+    const ex=await byIdTgl(s.id,tg),
+    o={...(ex||{}),tgl:tg,jam:'-',id:s.id,nama:s.nama,kelas:s.kelas,status:$('#zj').value,alasan:$('#za').value.trim()};
+    await put('a',o);
+    await pop('Tersimpan',{title:'Info'});
+    $('#zi').value=$('#za').value='';
+  };
+  if($('#npb'))$('#npb').onclick=async()=>{
+    const p=$('#np').value;
+    if(p.length<4)return pop('PIN minimal 4 karakter');
+    await setPin(p);$('#np').value='';
+    await pop('PIN diubah',{title:'Info'});rAdm();
+  };
+  if($('#rsv'))$('#rsv').onclick=async()=>{
+    const q=$('#rq').value.trim(),a=nz($('#ra').value);
+    if(!q||(!a&&!S.raH))return pop('Isi pertanyaan dan jawaban');
+    if(a)await setS('raH',hp(a,S.salt));
+    await setS('rq',q);
+    $('#ra').value='';
+    pop('Pemulihan PIN tersimpan',{title:'Info'});
+  };
+  if($('#ex'))$('#ex').onclick=async()=>{
+    const d={s:await all('s'),a:await all('a'),c:(await all('c')).filter(x=>!AUTH.includes(x.k))},
+    a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
+    a.download='cadangan-absensi-'+ymd(new Date())+'.json';
+    a.click();
+    await setS('lastBak',ymd(new Date()));rAdm();
+  };
+  if($('#im'))$('#im').onclick=()=>$('#imf').click();
+  if($('#imf'))$('#imf').onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=async()=>{
+      let d;
+      try{
+        d=JSON.parse(r.result);
+        if(!Array.isArray(d.s)||!Array.isArray(d.a)||!Array.isArray(d.c)||
+        !d.s.every(x=>x&&x.id!=null)||!d.a.every(x=>x&&x.tgl&&x.id!=null)||!d.c.every(x=>x&&x.k))throw 0;
+      }catch{return pop('File cadangan tidak valid')}
+      if(!await pop('Impor akan MENGGANTI semua data sekarang. Lanjut?',{title:'Impor data',yes:'Ganti data',no:'Batal'}))return;
+      try{await restore(d,(await all('c')).filter(x=>AUTH.includes(x.k)))}
+      catch{return pop('Impor gagal. Data lama tidak diubah.')}
+      location.reload();
+    };
+    r.readAsText(f);
+  };
+  if($('#gd'))$('#gd').onclick=guide;
+  if($('#lk'))$('#lk').onclick=()=>{un=false;pinUntil=0;am='main';admOpen={};rAdm()};
+
+  bindTerms();
+
+  (navigator.storage&&navigator.storage.persisted?navigator.storage.persisted():Promise.resolve(false)).then(v=>{
+    const e=$('#pst');
+    if(e)e.textContent=(v?'Penyimpanan dilindungi dari penghapusan otomatis browser. ':'Penyimpanan BELUM dilindungi: browser bisa menghapus data saat memori penuh. Pasang ke layar utama dan rutin ekspor. ')+'Cadangan terakhir: '+(S.lastBak||'belum pernah')+'.';
+  });
+}
+
+/* mulai */
+(async()=>{
+  try{await open()}catch{
+    $('#spn').textContent='Penyimpanan tidak tersedia';
+    $('#spa').textContent='Buka di browser biasa (bukan mode privat), lalu muat ulang.';
+    $('#spb').hidden=true;return;
+  }
+  for(const x of await all('c'))S[x.k]=x.v;
+  S={mulai:'06:00',batas:'07:15',selesai:'09:00',pMulai:'14:00',pBatas:'15:00',pSelesai:'17:00',aktif:'masuk',mode:'keyboard',kelas:[],...S};
+  await initAuth();
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  applyColors();applyTerms();splash();
+  const go=()=>{$('#sp').hidden=true;foc();if(!S.guide)guide()};
+  if(sessionStorage.sp){$('#sp').hidden=true}
+  else{sessionStorage.sp=1;$('#spb').onclick=go;setTimeout(go,3000)}
+  show(sessionStorage.tab&&sessionStorage.tab!='lap'?sessionStorage.tab:'absen');
+  if(sessionStorage.sp&&!S.guide&&$('#sp').hidden&&!$('#dl').open)guide();
+  setInterval(()=>{
+    if(tab=='absen')chip();
+    if(pinUntil&&Date.now()>=pinUntil){
+      pinUntil=0;un=false;
+      if(tab=='adm')rAdm();
+      if(tab=='lap')show('absen');
+      if(shown){shown=false;if(tab=='siswa')rSiswa()}
+    }
+  },5000);
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+<script>
+/* Jam & tanggal di header: 15.Des.2026 01:30 */
+(function(){
+  var el=document.getElementById('hdClock');if(!el)return;
+  var BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  function p(n){return String(n).padStart(2,'0')}
+  function tick(){
+    var d=new Date();
+    var t=p(d.getDate())+'.'+BLN[d.getMonth()]+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes());
+    if(el.textContent!==t)el.textContent=t;
+  }
+  tick();setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
