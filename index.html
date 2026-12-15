@@ -268,6 +268,18 @@ video{width:100%;border-radius:12px}
 .mh{padding:13px 16px;font-weight:800;background:linear-gradient(135deg,var(--wrn),#fbbf24);color:var(--wrnt)}
 #md p{margin:0;padding:14px 16px;overflow-wrap:anywhere}
 #md .row{padding:0 16px 14px;justify-content:flex-end}
+#lbd{padding:0;overflow:hidden}
+.lbh{padding:13px 16px;font-weight:800;background:linear-gradient(135deg,var(--p),var(--p2));color:var(--pt)}
+.lbb{padding:14px 16px 4px;overflow-y:auto;max-height:calc(80vh - 120px);overflow-wrap:anywhere}
+.lbk{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 10px;font-size:14px}
+.lbk dt{color:var(--m)}
+.lbk dd{margin:0;font-weight:700;text-align:right}
+.lbn{background:color-mix(in srgb,var(--p2) 12%,var(--c));border:1px solid color-mix(in srgb,var(--p2) 32%,var(--b));border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0}
+.lbp{margin:12px 0 4px;font-weight:700;font-size:14px}
+.lbl{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px dashed var(--b)}
+.lbf{padding:8px 16px 14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+small.lbc{cursor:pointer;font-weight:700;color:color-mix(in srgb,var(--p2) 70%,var(--t));text-decoration:underline dotted;text-underline-offset:3px}
+small.lbc:active{opacity:.6}
 .perr{color:var(--bad);font-size:13px;min-height:18px;margin:6px 0 0;font-weight:600}
 
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -461,6 +473,7 @@ video{width:100%;border-radius:12px}
               <option>Terlambat</option>
               <option>Di Luar Jam Absen</option>
               <option>Tanpa Jam Masuk</option>
+              <option value="Lembur">Lembur</option>
               <option>Izin</option>
               <option>Sakit</option>
             </select>
@@ -525,6 +538,7 @@ video{width:100%;border-radius:12px}
 <dialog id="dl"></dialog>
 <dialog id="pd"></dialog>
 <dialog id="md"></dialog>
+<dialog id="lbd"></dialog>
 <dialog id="camd">
   <video id="vid" autoplay muted playsinline></video>
   <div class="row two">
@@ -978,6 +992,65 @@ function bak(){
   if(n>=7)e.textContent='💾 '+(S.lastBak?'Cadangan terakhir '+n+' hari lalu.':'Belum pernah cadangkan data ('+n+' hari sejak mulai).')+' Buka Admin → Cadangan.';
 }
 function rAbsen(){applyAbsMode();bak();foc();recent()}
+/* lembur: keterangan */
+const RWM={};let LBR=[];
+const isLb=x=>!!(x&&x.ps&&x.ps.indexOf('Lembur (')===0);
+const lbMin=x=>{if(!isLb(x))return 0;const m=x.ps.match(/(\d+):(\d+)/);return m?(+m[1])*60+(+m[2]):0};
+const lbDur=n=>Math.floor(n/60)+'j '+(n%60)+'m';
+const lbT2m=v=>{const q=String(v||'').split(':').map(Number);return(q[0]||0)*60+(q[1]||0)};
+const lbM2t=n=>{n=((n%1440)+1440)%1440;return pad(Math.floor(n/60))+':'+pad(n%60)};
+const lbTgl=v=>{const q=String(v||'').split('-');return q.length===3?(+q[2])+' '+BLN[(+q[1])-1]+' '+q[0]:String(v||'')};
+function lbOpen(title,body,foot){
+  const d=$('#lbd');
+  H(d,`<div class="lbh">⏱ ${E(title)}</div><div class="lbb">${body}</div><div class="lbf">${foot}</div>`);
+  d.onclick=e=>{if(e.target===d)d.close()};
+  const c=$('#lbc');if(c)c.onclick=()=>d.close();
+  if(!d.open)d.showModal();
+  return d;
+}
+function lbOne(x){
+  const m=lbMin(x),pu=x.jam2||'',batas=lbM2t(lbT2m(pu)-m);
+  const ada=x.jam&&x.jam!=='-';
+  lbOpen('Keterangan Lembur',
+   `<dl class="lbk">
+     <dt>Nama</dt><dd>${E(x.nama)}${x.kelas?' · '+E(x.kelas):''}</dd>
+     <dt>Tanggal</dt><dd>${E(lbTgl(x.tgl))}</dd>
+     <dt>Jam masuk</dt><dd>${ada?E(x.jam):'Tanpa jam masuk'}</dd>
+     <dt>Jam pulang</dt><dd>${E(pu)}</dd>
+     <dt>Batas jam pulang</dt><dd>${batas}</dd>
+     <dt>Lama lembur</dt><dd>${lbDur(m)}</dd>
+   </dl>
+   <div class="lbn">Lembur dihitung dari jam pulang yang melewati batas jam pulang: ${E(pu)} − ${batas} = ${lbDur(m)}.</div>`,
+   '<button class="btn" id="lbc">Tutup</button>');
+}
+function lbSum(){
+  const rows=LBR.slice().sort((a,b)=>(a.tgl+a.jam2).localeCompare(b.tgl+b.jam2));
+  const tot=rows.reduce((a,x)=>a+lbMin(x),0),g={};
+  rows.forEach(x=>{const k=(x.id||'')+'|'+x.nama;(g[k]=g[k]||[]).push(x)});
+  const on=$('#fs').value==='Lembur';
+  const per=Object.values(g).map(r=>{
+    const sub=r.reduce((a,x)=>a+lbMin(x),0);
+    return `<div class="lbp">${E(r[0].nama)}${r[0].kelas?' · '+E(r[0].kelas):''} — ${lbDur(sub)} (${r.length} hari)</div>`+
+      r.map(x=>`<div class="lbl"><span>${E(lbTgl(x.tgl))} · ${E(x.jam&&x.jam!=='-'?x.jam:'-')}→${E(x.jam2)}</span><b>${lbDur(lbMin(x))}</b></div>`).join('');
+  }).join('');
+  lbOpen('Keterangan Lembur',
+   `<dl class="lbk">
+     <dt>Periode</dt><dd>${rf==rt?E(lbTgl(rf)):E(lbTgl(rf))+' s/d '+E(lbTgl(rt))}</dd>
+     <dt>Jumlah catatan</dt><dd>${rows.length}</dd>
+     <dt>Total lembur</dt><dd>${lbDur(tot)}</dd>
+   </dl>
+   <div class="lbn">Lembur dihitung dari jam pulang yang melewati batas jam pulang. Hanya berlaku untuk mode Karyawan.</div>
+   ${per||'<p class="mut">Belum ada lembur pada periode ini.</p>'}`,
+   `<button class="btn2" id="lbx">${on?'Lepas filter':'Tampilkan di Catatan'}</button><button class="btn" id="lbc">Tutup</button>`);
+  $('#lbx').onclick=async()=>{
+    $('#lbd').close();
+    $('#fs').value=on?'':'Lembur';
+    await lap();
+    if(!on){const acc=$('#acc-dt');if(acc){acc.open=true;setTimeout(()=>acc.scrollIntoView({behavior:'smooth',block:'start'}),80)}}
+  };
+}
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-lb]');if(!c)return;const x=RWM[c.dataset.lb];if(x&&isLb(x))lbOne(x)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest&&e.target.closest('[data-lb]');if(!c)return;e.preventDefault();c.click()});
 async function recent(){
   const tg=ymd(new Date()),m=absMode();
   let a=(await byTgl(tg,tg)).filter(x=>m==='umum'?x.jenis==='umum':x.jenis!=='umum');
@@ -987,7 +1060,9 @@ async function recent(){
     const extra=x.jenis==='umum'&&x.keperluan?' · '+E(x.keperluan):'';
     const ket=x.kelas&&x.jenis!=='umum'?` <small>${E(x.kelas)}</small>`:(x.jenis==='umum'&&x.kelas&&x.kelas!=='Umum'?` <small>${E(x.kelas)}</small>`:'');
     const stTxt=x.ps||x.status;
-    return `<div class="item top"><span class="nm">${E(x.nama)}${ket}${extra}</span><span class="rt"><b>${E(x.jam)}${x.jam2?'→'+E(x.jam2):''}</b><br><small>${E(stTxt)}</small></span></div>`;
+    RWM[x.k]=x;
+    const stH=isLb(x)?`<small class="lbc" role="button" tabindex="0" data-lb="${x.k}">${E(stTxt)} ⓘ</small>`:`<small>${E(stTxt)}</small>`;
+    return `<div class="item top"><span class="nm">${E(x.nama)}${ket}${extra}</span><span class="rt"><b>${E(x.jam)}${x.jam2?'→'+E(x.jam2):''}</b><br>${stH}</span></div>`;
   }).join('')}</div>`);
 }
 const TRI='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
@@ -1228,7 +1303,7 @@ async function lap(){
   idk=new Set(SS.map(x=>x.id));
   const Aall=(await byTgl(f,tt)).filter(x=>!k||x.kelas==k||idk.has(x.id));
   const A=jm?Aall.filter(x=>jm==='umum'?x.jenis==='umum':x.jenis!=='umum'):Aall;
-  const rows=A.filter(x=>!st||x.status==st).sort((a,b)=>(b.tgl+b.jam).localeCompare(a.tgl+a.jam));
+  const rows=A.filter(x=>!st||(st==='Lembur'?isLb(x):x.status==st)).sort((a,b)=>(b.tgl+b.jam).localeCompare(a.tgl+a.jam));
   const now=new Date(),td=ymd(now),fin=d=>d<td||(d==td&&hm(now)>=S.selesai);
   const LB=new Set((S.libur||'').split(/[,\s]+/).filter(Boolean));
   const days=[];
@@ -1269,6 +1344,7 @@ async function lap(){
     }
     if(x.lateMin)totalLateMin+=x.lateMin;
   });
+  LBR=A.filter(isLb);
   const fmtLembur=totalLembur>0?Math.floor(totalLembur/60)+'j '+(totalLembur%60)+'m':'0';
 
   const cards=[
@@ -1279,7 +1355,7 @@ async function lap(){
     ['Tanpa Ket./Belum',T('tk'),'var(--m)',null]
   ];
   if(totalLateMin>0)cards.push(['Terlambat (mnt)',totalLateMin,'var(--wrn)',null]);
-  if(totalLembur>0)cards.push(['Lembur',fmtLembur,'var(--p2)',null]);
+  if(totalLembur>0||st==='Lembur')cards.push(['Lembur',fmtLembur,'var(--p2)','Lembur']);
 
   H($('#sm'),cards.map(x=>{
     const sv=x[3],on=sv&&st===sv?'on':'';
@@ -1295,7 +1371,7 @@ async function lap(){
   LX=rows.map(x=>[x.tgl,x.jam,x.jam2||'',x.nama,x.kelas,x.id,x.status,x.ps||'',extraAlasan(x)]);
   const cols=[84,98,0,72,74,88,96],hd=['Tanggal','Jam','Nama',t('kelas'),'Nomor','Status','Alasan'];
   if(un){cols.push(36);hd.push('')}
-  H($('#dt'),rows.length?tbl('',cols,hd,rows.map((x,i)=>un?[...LR[i],{h:`<button class="btn dg noprint" style="padding:4px 8px" onclick="dk(${x.k})">×</button>`}]:LR[i])):'<p class="mut" style="margin:6px 0">Belum ada catatan.</p>');
+  H($('#dt'),rows.length?tbl('',cols,hd,rows.map((x,i)=>{RWM[x.k]=x;const r=[...LR[i]];r[5]={h:E(x.status)+(x.ps?'<br>'+(isLb(x)?`<small class="lbc" role="button" tabindex="0" data-lb="${x.k}">${E(x.ps)} ⓘ</small>`:`<small class="mut">Pulang: ${E(x.ps)}</small>`):'')};if(un)r.push({h:`<button class="btn dg noprint" style="padding:4px 8px" onclick="dk(${x.k})">×</button>`});return r})):'<p class="mut" style="margin:6px 0">Belum ada catatan.</p>');
 
   H($('#ph'),`<h2>${E(S.nama||'Laporan Absensi')}</h2><div>${E(S.alamat||'')}</div><b>${f==tt?'Tanggal '+f:'Periode '+f+' s/d '+tt}${k?' · '+E(t('kelas'))+' '+E(k):''}</b>`);
 
@@ -1317,6 +1393,7 @@ window.dk=dk;
 $('#sm').onclick=async e=>{
   const c=e.target.closest('[data-st]');
   if(!c)return;
+  if(c.dataset.st==='Lembur'){lbSum();return}
   const fs=$('#fs');
   fs.value=fs.value===c.dataset.st?'':c.dataset.st;
   await lap();
