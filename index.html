@@ -6,10 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Absensi">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Absensi Offline</title>
 <style>
 :root{
@@ -44,12 +42,12 @@ header{
   border-radius:0 0 20px 20px;
 }
 .hd-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#ttl{font-size:17px;letter-spacing:.2px;line-height:1.2}
+#ttl{font-size:17px;letter-spacing:.2px;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hd-badge{
   font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;
   background:color-mix(in srgb,var(--pt) 18%,transparent);
   border:1px solid color-mix(in srgb,var(--pt) 28%,transparent);
-  white-space:nowrap;
+  white-space:nowrap;flex:none;
 }
 nav{display:flex;gap:6px;flex-wrap:wrap}
 nav button{
@@ -142,6 +140,28 @@ h4{margin:14px 0 4px;font-size:14px;color:var(--m);text-transform:uppercase;lett
 .acc-b{padding:14px 15px 16px}
 
 .big{font-size:22px;padding:16px;text-align:center;font-weight:700;letter-spacing:.3px}
+
+.seg{display:flex;gap:6px;margin:0 0 8px}
+.seg button{
+  flex:1;padding:10px 8px;border-radius:11px;border:1.5px solid var(--b);
+  background:var(--c);color:var(--m);font-weight:600;font-size:13px;
+  cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:4px;
+}
+.seg button.on{
+  background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 65%,var(--p2)));
+  color:var(--pt);border-color:transparent;font-weight:700;
+}
+
+.wiz-opt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.wiz-opt button{padding:18px 8px;border-radius:12px;border:1.5px solid var(--b);background:var(--c);cursor:pointer;font-size:14px;font-weight:700;color:var(--t);transition:.15s;display:flex;flex-direction:column;align-items:center;gap:6px}
+.wiz-opt button.on{border-color:var(--p);background:color-mix(in srgb,var(--p) 10%,var(--c));color:var(--p)}
+.sig{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:24px;page-break-inside:avoid}
+.sig>div{text-align:center}
+.sig .sig-l{font-size:12px;color:var(--m);margin-bottom:60px}
+.sig .sig-n{border-top:1px solid var(--t);padding-top:4px;font-size:13px;font-weight:600}
+body.kios nav button[data-t="siswa"],
+body.kios nav button[data-t="lap"]{display:none}
+
 .chip{
   display:inline-flex;align-items:center;gap:6px;
   background:color-mix(in srgb,var(--p) 12%,var(--c));
@@ -201,6 +221,11 @@ table.fx{table-layout:fixed}
 }
 .sum b{display:block;font-size:23px;line-height:1.15;margin-bottom:2px}
 .sum span{font-size:12px;color:var(--m);font-weight:600}
+.sum [data-st]{cursor:pointer;transition:transform .12s,border-color .15s}
+.sum [data-st]:hover{border-color:color-mix(in srgb,var(--p) 50%,var(--b))}
+.sum [data-st]:active{transform:scale(.97)}
+.sum [data-st].on{border-color:var(--p);box-shadow:0 0 0 2px color-mix(in srgb,var(--p) 28%,transparent),var(--sh)}
+.sum [data-st].on span{color:var(--p);font-weight:700}
 
 .item{
   display:flex;justify-content:space-between;gap:8px;align-items:center;
@@ -320,7 +345,7 @@ video{width:100%;border-radius:12px}
 <header>
   <div class="hd-top">
     <b id="ttl">Absensi Offline</b>
-    <span class="hd-badge" id="hdClock" aria-live="off">--.---.---- --:--</span>
+    <span class="hd-badge" id="hdClock">…</span>
   </div>
   <nav id="nav">
     <button data-t="absen">📷 Absen</button>
@@ -333,14 +358,37 @@ video{width:100%;border-radius:12px}
 <main>
   <!-- ABSEN -->
   <section id="v-absen">
+    <div class="seg" id="absMode">
+      <button data-jm="ks" class="on">🏢 Internal</button>
+      <button data-jm="umum">👥 Umum</button>
+    </div>
     <div class="chip" id="mc"></div>
     <div class="note" id="bk" hidden style="margin-bottom:10px"></div>
-    <input id="scan" class="big" placeholder="Scan / ketik nomor" autocomplete="off">
-    <div class="row two" style="margin-top:8px">
-      <button class="btn2" id="cam">📷 Scan Kamera</button>
-      <button class="btn" id="go">Absen</button>
+
+    <div id="ksPane">
+      <input id="scan" class="big" placeholder="Scan / ketik nomor" autocomplete="off">
+      <div class="row two" style="margin-top:8px">
+        <button class="btn2" id="cam">📷 Scan Kamera</button>
+        <button class="btn" id="go">Absen</button>
+      </div>
+      <div class="res idle" id="res">Siap scan</div>
     </div>
-    <div class="res idle" id="res">Siap scan</div>
+
+    <div id="umumPane" hidden>
+      <div class="card">
+        <label>Nama</label>
+        <input id="un" placeholder="Nama lengkap" autocomplete="off">
+        <label>Asal / Instansi (opsional)</label>
+        <input id="ua" placeholder="Contoh: PT Maju, Tamu" autocomplete="off">
+        <label>Keperluan</label>
+        <input id="uk" placeholder="Contoh: Pembelian, Kunjungan" autocomplete="off">
+        <label>Keterangan (opsional)</label>
+        <input id="uket" placeholder="Catatan tambahan" autocomplete="off">
+        <button class="btn" id="ugo" style="width:100%;margin-top:12px">Absen Sekarang</button>
+      </div>
+      <div class="res idle" id="ures" style="margin-top:10px">Siap absen</div>
+    </div>
+
     <div id="rc"></div>
   </section>
 
@@ -424,6 +472,14 @@ video{width:100%;border-radius:12px}
               <option value="kelas">Rekap per kelas</option>
             </select>
           </div>
+          <div>
+            <label>Jenis Absen</label>
+            <select id="fj">
+              <option value="">Semua jenis</option>
+              <option value="ks">Karyawan / Sekolah</option>
+              <option value="umum">Umum</option>
+            </select>
+          </div>
         </div>
 
         <div class="fbtns">
@@ -459,6 +515,7 @@ video{width:100%;border-radius:12px}
       </summary>
       <div class="acc-b sc" id="dt"></div>
     </details>
+    <div class="sig" id="sig"></div>
   </section>
 
   <!-- ADMIN -->
@@ -484,6 +541,13 @@ const pad=n=>String(n).padStart(2,'0'),
 ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
 hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function tickClock(){
+  const el=$('#hdClock');
+  if(!el)return;
+  const n=new Date();
+  el.textContent=n.getDate()+' '+BLN[n.getMonth()]+' '+n.getFullYear()+' · '+hm(n);
+}
 
 let db,S={},tab='absen',un=false,am='main',shown=false,rf,rt,rp='h',LC=[],LCH=[],LR=[],LX=[];
 let admOpen={};
@@ -603,6 +667,26 @@ const dflt=k=>typeof DEF[k]=='function'?DEF[k]():DEF[k];
 const t=k=>((S.terms&&S.terms[k]||'')+'').trim()||dflt(k);
 const lw=k=>t(k).toLowerCase();
 function applyTerms(){$('#ttl').textContent=t('judul');document.title=t('judul');$('#nd').textContent='👥 '+t('menuData')}
+
+const ORG_PRESET={
+  karyawan:{siswa:'Karyawan',kelas:'Bagian',instansi:'Perusahaan'},
+  sekolah:{siswa:'Siswa',kelas:'Kelas',instansi:'Sekolah'}
+};
+async function setOrgMode(mode){
+  if(mode!=='sekolah'&&mode!=='karyawan')return;
+  S.orgMode=mode;
+  await setS('orgMode',mode);
+  const t0={...(S.terms||{})};
+  Object.assign(t0,ORG_PRESET[mode]);
+  delete t0.idInst;delete t0.namaInst;
+  S.terms=t0;
+  await setS('terms',t0);
+  applyTerms();splash();
+  if(tab=='adm')rAdm();
+  if(tab=='absen')rAbsen();
+  if(tab=='siswa'&&shown)rSiswa();
+  if(tab=='lap')lap();
+}
 
 /* warna */
 const COL0={p:'#4f46e5',ok:'#10b981',dup:'#f59e0b',bad:'#ef4444',wrn:'#f97316'};
@@ -788,7 +872,7 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset
 /* kamera */
 async function cam(cb){
   if(!('BarcodeDetector'in window)){
-    await pop('Scan kamera tidak didukung browser ini. Ketik nomor manual atau pakai scanner.');
+    await pop('Scan kamera butuh Chrome/Edge Android. Alternatif: pakai scanner Bluetooth (mode keyboard) atau ketik nomor manual.',{title:'Scan kamera'});
     return;
   }
   let st,fm=S.cf=='user'?'user':'environment',on=1;
@@ -821,19 +905,90 @@ async function cam(cb){
 }
 
 /* absen */
-const foc=()=>{if(tab=='absen'&&S.mode!='kamera'&&!document.querySelector('dialog[open]'))$('#scan').focus()};
+const absMode=()=>S.absMode==='umum'?'umum':'ks';
+const foc=()=>{
+  if(tab!='absen'||S.mode=='kamera'||document.querySelector('dialog[open]'))return;
+  if(absMode()==='umum')return;
+  $('#scan').focus();
+};
 const mode=()=>S.auto===false?(S.aktif=='pulang'?'pulang':'masuk'):(hm(new Date())>=S.pMulai?'pulang':'masuk');
-function chip(){$('#mc').textContent='Mode aktif: '+(mode()=='pulang'?'Pulang':'Masuk')+(S.auto===false?'':' (otomatis)')}
+function chip(){
+  if(absMode()==='umum'){
+    $('#mc').textContent='👥 Mode Umum · '+hm(new Date());
+  }else{
+    $('#mc').textContent='Mode aktif: '+(mode()=='pulang'?'Pulang':'Masuk')+(S.auto===false?'':' (otomatis)');
+  }
+}
+function applyAbsMode(){
+  const m=absMode();
+  document.querySelectorAll('#absMode button').forEach(b=>b.classList.toggle('on',b.dataset.jm===m));
+  const ks=$('#ksPane'),um=$('#umumPane');
+  if(ks)ks.hidden=m==='umum';
+  if(um)um.hidden=m!=='umum';
+  chip();
+}
+function setAbsMode(m){
+  if(absMode()===m)return;
+  S.absMode=m;put('c',{k:'absMode',v:m});
+  applyAbsMode();
+  $('#rc').innerHTML='';
+  setTimeout(()=>{if(m==='umum')$('#un').focus();else foc()},50);
+  recent();
+}
+async function absenUmum(){
+  const nama=$('#un').value.trim();
+  if(!nama){await pop('Nama wajib diisi');$('#un').focus();return}
+  if(absenUmum.b)return;
+  absenUmum.b=1;
+  const r=$('#ures');
+  try{
+    const n=new Date();
+    const rec={
+      tgl:ymd(n),jam:hm(n),
+      id:'U'+Date.now()+Math.floor(Math.random()*1000),
+      nama,
+      kelas:$('#ua').value.trim()||'Umum',
+      status:'Hadir',jenis:'umum',
+      keperluan:$('#uk').value.trim(),
+      ket:$('#uket').value.trim()
+    };
+    await put('a',rec);
+    r.className='res g';
+    H(r,`<div class="r1"><b>${E(nama)}</b></div>
+         <div class="r2"><span class="k">${E(rec.kelas)}</span><span class="j">${E(rec.jam)}</span></div>
+         <div class="r3">✓ Hadir</div>`);
+    beep(...BP.g);
+    ['#un','#ua','#uk','#uket'].forEach(s=>$(s).value='');
+    $('#un').focus();
+    clearTimeout(absenUmum.t);
+    absenUmum.t=setTimeout(()=>{r.className='res idle';r.textContent='Siap absen'},3000);
+    recent();
+  }catch{
+    r.className='res r';
+    H(r,'<div class="r1"><b class="bd">Gagal menyimpan</b></div><div class="r2"></div><div class="r3"></div>');
+    beep(...BP.r);
+    clearTimeout(absenUmum.t);
+    absenUmum.t=setTimeout(()=>{r.className='res idle';r.textContent='Siap absen'},3000);
+  }finally{absenUmum.b=0}
+}
 function bak(){
   const e=$('#bk'),d=S.lastBak||S.firstUse||ymd(new Date()),
   n=Math.floor((new Date(ymd(new Date())+'T00:00')-new Date(d+'T00:00'))/864e5);
   e.hidden=n<7;
   if(n>=7)e.textContent='💾 '+(S.lastBak?'Cadangan terakhir '+n+' hari lalu.':'Belum pernah cadangkan data ('+n+' hari sejak mulai).')+' Buka Admin → Cadangan.';
 }
-function rAbsen(){chip();bak();foc();recent()}
+function rAbsen(){applyAbsMode();bak();foc();recent()}
 async function recent(){
-  const tg=ymd(new Date()),a=(await byTgl(tg,tg)).sort((x,y)=>y.k-x.k).slice(0,8);
-  H($('#rc'),a.length?`<div class="card"><h3>Terakhir hari ini</h3>${a.map(x=>`<div class="item top"><span class="nm">${E(x.nama)} <small>${E(x.kelas)}</small></span><span class="rt"><b>${E(x.jam)}${x.jam2?'→'+E(x.jam2):''}</b><br><small>${E(x.status)}</small></span></div>`).join('')}</div>`:'');
+  const tg=ymd(new Date()),m=absMode();
+  let a=(await byTgl(tg,tg)).filter(x=>m==='umum'?x.jenis==='umum':x.jenis!=='umum');
+  a.sort((x,y)=>y.k-x.k);a=a.slice(0,8);
+  if(!a.length){H($('#rc'),'');return}
+  H($('#rc'),`<div class="card"><h3>Terakhir hari ini</h3>${a.map(x=>{
+    const extra=x.jenis==='umum'&&x.keperluan?' · '+E(x.keperluan):'';
+    const ket=x.kelas&&x.jenis!=='umum'?` <small>${E(x.kelas)}</small>`:(x.jenis==='umum'&&x.kelas&&x.kelas!=='Umum'?` <small>${E(x.kelas)}</small>`:'');
+    const stTxt=x.ps||x.status;
+    return `<div class="item top"><span class="nm">${E(x.nama)}${ket}${extra}</span><span class="rt"><b>${E(x.jam)}${x.jam2?'→'+E(x.jam2):''}</b><br><small>${E(stTxt)}</small></span></div>`;
+  }).join('')}</div>`);
 }
 const TRI='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
 function idle(){const r=$('#res');r.className='res idle';r.textContent='Siap scan';foc()}
@@ -871,16 +1026,37 @@ async function absen(id){
     if(pl){
       if(ex&&ex.jam2)return dup('Sudah pulang',ex.jam2);
       if(j<S.pMulai)return fb('y',{nama:s.nama,kelas:s.kelas,jam:j,st:'Belum jam pulang ('+S.pMulai+')'});
-      const ps=j>S.pSelesai?'Di Luar Jam Pulang':j<S.pBatas?'Pulang Cepat':'Tepat Waktu';
+      const om=S.orgMode||'karyawan';
+      let ps;
+      if(j>S.pSelesai){
+        if(om==='sekolah'){ps='Melewati Batas Pulang'}
+        else{
+          const pe=String(S.pSelesai||'17:00').split(':').map(Number);
+          const sh=pe[0]||0, sm=pe[1]||0;
+          const je=j.split(':').map(Number);
+          const diff=(je[0]*60+je[1])-(sh*60+sm);
+          const hh=Math.floor(diff/60),mm=diff%60;
+          ps='Lembur ('+hh+':'+pad(mm)+')';
+        }
+      }else if(j<S.pBatas){ps='Pulang Cepat'}
+      else{ps='Tepat Waktu'}
       if(ex){ex.jam2=j;ex.ps=ps;await put('a',ex)}
       else await put('a',{tgl:tg,jam:'-',jam2:j,id,nama:s.nama,kelas:s.kelas,status:'Tanpa Jam Masuk',ps});
-      return fb(ps=='Tepat Waktu'?'g':'o',{nama:s.nama,kelas:s.kelas,jam:j,st:'Pulang: '+ps});
+      const good=ps==='Tepat Waktu'||ps.indexOf('Lembur')===0;
+      return fb(good?'g':'o',{nama:s.nama,kelas:s.kelas,jam:j,st:ps});
     }
     if(ex)return dup('Sudah absen hari ini',ex.jam);
     if(j<S.mulai)return fb('y',{nama:s.nama,kelas:s.kelas,jam:j,st:'Belum jam absen ('+S.mulai+')'});
     const st=j>S.selesai?'Di Luar Jam Absen':j<=S.batas?'Tepat Waktu':'Terlambat';
-    await put('a',{tgl:tg,jam:j,id,nama:s.nama,kelas:s.kelas,status:st});
-    fb(st=='Tepat Waktu'?'g':'o',{nama:s.nama,kelas:s.kelas,jam:j,st:'Hadir: '+st});
+    let lateMin=0;
+    if(st==='Terlambat'){
+      const bp=String(S.batas||'07:15').split(':').map(Number);
+      const jp=j.split(':').map(Number);
+      lateMin=(jp[0]*60+jp[1])-(bp[0]*60+bp[1]);
+      if(lateMin<0)lateMin=0;
+    }
+    await put('a',{tgl:tg,jam:j,id,nama:s.nama,kelas:s.kelas,status:st,lateMin:lateMin||undefined});
+    fb(st=='Tepat Waktu'?'g':'o',{nama:s.nama,kelas:s.kelas,jam:j,st});
   }catch{errFb()}finally{absen.b=0}
 }
 $('#scan').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();absen(e.target.value)}});
@@ -1041,7 +1217,7 @@ async function rLap(){
   lap();
 }
 async function lap(){
-  const f=rf,tt=rt,k=$('#fk').value,st=$('#fs').value,m=$('#fm2').value;
+  const f=rf,tt=rt,k=$('#fk').value,st=$('#fs').value,m=$('#fm2').value,jm=($('#fj')||{}).value||'';
   if(!f||!tt)return;
   $('#f0').value=f;$('#f1').value=tt;
   $('#per').textContent=f==tt?'':'Periode: '+f+' s/d '+tt;
@@ -1050,7 +1226,8 @@ async function lap(){
   const AL=await all('s'),ids=new Set(AL.map(x=>x.id)),
   SS=AL.filter(x=>!k||x.kelas==k).sort((a,b)=>a.kelas.localeCompare(b.kelas)||a.nama.localeCompare(b.nama)),
   idk=new Set(SS.map(x=>x.id));
-  const A=(await byTgl(f,tt)).filter(x=>!k||x.kelas==k||idk.has(x.id));
+  const Aall=(await byTgl(f,tt)).filter(x=>!k||x.kelas==k||idk.has(x.id));
+  const A=jm?Aall.filter(x=>jm==='umum'?x.jenis==='umum':x.jenis!=='umum'):Aall;
   const rows=A.filter(x=>!st||x.status==st).sort((a,b)=>(b.tgl+b.jam).localeCompare(a.tgl+a.jam));
   const now=new Date(),td=ymd(now),fin=d=>d<td||(d==td&&hm(now)>=S.selesai);
   const LB=new Set((S.libur||'').split(/[,\s]+/).filter(Boolean));
@@ -1062,12 +1239,16 @@ async function lap(){
     const c=q=>r.filter(y=>y.status==q).length;
     return{n,k:kl,h:r.filter(y=>y.status!='Izin'&&y.status!='Sakit').length,tl:c('Terlambat'),iz:c('Izin'),sk:c('Sakit'),tk,x};
   };
-  let R=SS.map(s=>{
-    const r=A.filter(x=>x.id==s.id),ds=new Set(r.map(x=>x.tgl));
+  const A_ks=A.filter(x=>x.jenis!=='umum'),A_umum=A.filter(x=>x.jenis==='umum');
+  let R=jm==='umum'?[]:SS.map(s=>{
+    const r=A_ks.filter(x=>x.id==s.id),ds=new Set(r.map(x=>x.tgl));
     return mk(s.nama,s.kelas,r,days.filter(d=>!ds.has(d)&&(!s.dibuat||d>=s.dibuat)).length);
   });
-  const og={};A.forEach(x=>{if(!ids.has(x.id))(og[x.id]=og[x.id]||[]).push(x)});
+  const og={};A_ks.forEach(x=>{if(!ids.has(x.id))(og[x.id]=og[x.id]||[]).push(x)});
   Object.values(og).forEach(r=>R.push(mk(r[0].nama+' (dihapus)',r[0].kelas,r,0,1)));
+  const ug={};
+  A_umum.forEach(x=>{const key=(x.nama||'')+'|'+(x.kelas||'');(ug[key]=ug[key]||[]).push(x)});
+  Object.values(ug).forEach(r=>R.push(mk(r[0].nama,r[0].kelas||'Umum',r,0,1)));
 
   if(m=='kelas'){
     const g={};
@@ -1080,20 +1261,38 @@ async function lap(){
   }
   const T=x=>R.reduce((a,r)=>a+r[x],0);
 
-  H($('#sm'),[
-    ['Hadir',T('h'),'var(--ok)'],
-    ['Terlambat',T('tl'),'var(--wrn)'],
-    ['Izin',T('iz'),'var(--p)'],
-    ['Sakit',T('sk'),'#8b5cf6'],
-    ['Tanpa Ket./Belum',T('tk'),'var(--m)']
-  ].map(x=>`<div style="--sc:${x[2]}"><b>${x[1]}</b><span>${x[0]}</span></div>`).join(''));
+  let totalLembur=0,totalLateMin=0;
+  A.forEach(x=>{
+    if(x.ps&&x.ps.indexOf('Lembur (')===0){
+      const m2=x.ps.match(/(\d+):(\d+)/);
+      if(m2)totalLembur+=(+m2[1])*60+(+m2[2]);
+    }
+    if(x.lateMin)totalLateMin+=x.lateMin;
+  });
+  const fmtLembur=totalLembur>0?Math.floor(totalLembur/60)+'j '+(totalLembur%60)+'m':'0';
+
+  const cards=[
+    ['Hadir',T('h'),'var(--ok)',null],
+    ['Terlambat',T('tl'),'var(--wrn)','Terlambat'],
+    ['Izin',T('iz'),'var(--p)','Izin'],
+    ['Sakit',T('sk'),'#8b5cf6','Sakit'],
+    ['Tanpa Ket./Belum',T('tk'),'var(--m)',null]
+  ];
+  if(totalLateMin>0)cards.push(['Terlambat (mnt)',totalLateMin,'var(--wrn)',null]);
+  if(totalLembur>0)cards.push(['Lembur',fmtLembur,'var(--p2)',null]);
+
+  H($('#sm'),cards.map(x=>{
+    const sv=x[3],on=sv&&st===sv?'on':'';
+    return `<div${sv?` role="button" tabindex="0" data-st="${sv}"`:''} class="${on}" style="--sc:${x[2]}"><b>${x[1]}</b><span>${x[0]}</span></div>`;
+  }).join(''));
 
   LC=R.map(r=>[r.n,r.k,r.h,r.tl,r.iz,r.sk,r.tk]);
   LCH=[m=='kelas'?'Jumlah '+lw('siswa'):'Nama',t('kelas'),'Hadir','Terlambat','Izin','Sakit','Tanpa Ket.'];
   H($('#rk'),tbl('rk',[0,72,46,76,42,46,64],LCH,LC)+`<small class="mut" style="display:block;margin-top:8px">Hari kerja dihitung Senin–Jumat, di luar hari libur terdaftar dan hari yang belum selesai (${days.length} hari). "Tanpa Ket." dihitung sejak tanggal siswa didaftarkan.</small>`);
 
-  LR=rows.map(x=>[x.tgl,x.jam+(x.jam2?' – '+x.jam2:''),x.nama,x.kelas,x.id,x.status,x.alasan||'']);
-  LX=rows.map(x=>[x.tgl,x.jam,x.jam2||'',x.nama,x.kelas,x.id,x.status,x.ps||'',x.alasan||'']);
+  const extraAlasan=x=>x.alasan||[x.keperluan,x.ket].filter(Boolean).join(' · ')||'';
+  LR=rows.map(x=>[x.tgl,x.jam+(x.jam2?' – '+x.jam2:''),x.nama,x.kelas,x.id,x.status,extraAlasan(x)]);
+  LX=rows.map(x=>[x.tgl,x.jam,x.jam2||'',x.nama,x.kelas,x.id,x.status,x.ps||'',extraAlasan(x)]);
   const cols=[84,98,0,72,74,88,96],hd=['Tanggal','Jam','Nama',t('kelas'),'Nomor','Status','Alasan'];
   if(un){cols.push(36);hd.push('')}
   H($('#dt'),rows.length?tbl('',cols,hd,rows.map((x,i)=>un?[...LR[i],{h:`<button class="btn dg noprint" style="padding:4px 8px" onclick="dk(${x.k})">×</button>`}]:LR[i])):'<p class="mut" style="margin:6px 0">Belum ada catatan.</p>');
@@ -1101,9 +1300,11 @@ async function lap(){
   H($('#ph'),`<h2>${E(S.nama||'Laporan Absensi')}</h2><div>${E(S.alamat||'')}</div><b>${f==tt?'Tanggal '+f:'Periode '+f+' s/d '+tt}${k?' · '+E(t('kelas'))+' '+E(k):''}</b>`);
 
   const fkLab=k||('Semua '+lw('kelas')),fsLab=st||'Semua status';
-  $('#flt-sum').textContent=(f==tt?f:f+' s/d '+tt)+' · '+fkLab+' · '+fsLab;
+  const jmLab=jm==='umum'?'Umum':jm==='ks'?'Karyawan/Sekolah':'Semua jenis';
+  $('#flt-sum').textContent=(f==tt?f:f+' s/d '+tt)+' · '+fkLab+' · '+fsLab+' · '+jmLab;
   $('#rk-sum').textContent=R.length+' baris · '+T('h')+' hadir · '+T('tl')+' terlambat';
   $('#dt-sum').textContent=rows.length+' catatan';
+  renderSig();
 }
 async function dk(k){
   if(await pop('Hapus catatan ini?',{title:'Hapus',yes:'Hapus',no:'Batal'})){
@@ -1112,7 +1313,24 @@ async function dk(k){
 }
 window.dk=dk;
 
-['fk','fs','fm2'].forEach(i=>$('#'+i).onchange=lap);
+['fk','fs','fm2','fj'].forEach(i=>$('#'+i).onchange=lap);
+$('#sm').onclick=async e=>{
+  const c=e.target.closest('[data-st]');
+  if(!c)return;
+  const fs=$('#fs');
+  fs.value=fs.value===c.dataset.st?'':c.dataset.st;
+  await lap();
+  if(fs.value){
+    const acc=$('#acc-dt');
+    if(acc){acc.open=true;setTimeout(()=>acc.scrollIntoView({behavior:'smooth',block:'start'}),80)}
+  }
+};
+$('#sm').onkeydown=e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const c=e.target.closest('[data-st]');
+  if(!c)return;
+  e.preventDefault();c.click();
+};
 ['f0','f1'].forEach(i=>$('#'+i).onchange=()=>{
   let a=$('#f0').value,b=$('#f1').value;
   if(!a&&!b)return;
@@ -1135,6 +1353,106 @@ $('#pr').onclick=()=>{
 };
 $('#c1').onclick=()=>csv('rekap-'+rf+'.csv',LCH,LC);
 $('#c2').onclick=()=>csv('catatan-'+rf+'.csv',['Tanggal','Jam Masuk','Jam Pulang','Nama',t('kelas'),'Nomor','Status','Status Pulang','Alasan'],LX);
+
+/* wizard onboarding */
+function wizard(){
+  return new Promise(resolve=>{
+    const d=$('#dl');
+    let step=1,chosen='karyawan';
+    const render=()=>{
+      if(step===1){
+        H(d,`
+          <h3>👋 Selamat Datang</h3>
+          <p>Pilih jenis instansi Anda untuk memulai:</p>
+          <div class="wiz-opt">
+            <button data-m="karyawan" class="${chosen==='karyawan'?'on':''}" id="w1k"><span style="font-size:28px">🏢</span>Perusahaan</button>
+            <button data-m="sekolah" class="${chosen==='sekolah'?'on':''}" id="w1s"><span style="font-size:28px">🏫</span>Sekolah</button>
+          </div>
+          <p class="mut" style="font-size:12px;text-align:center">Bisa diubah kapan saja di menu Admin.</p>
+          <button class="btn" id="wn" style="width:100%;margin-top:8px">Lanjut →</button>
+          <button class="btn2" id="wskip" style="width:100%;margin-top:8px;font-size:13px">Lewati — atur nanti di Admin</button>
+        `);
+        $('#w1k').onclick=()=>{chosen='karyawan';render()};
+        $('#w1s').onclick=()=>{chosen='sekolah';render()};
+        $('#wn').onclick=async()=>{await setOrgMode(chosen);step=2;render()};
+        $('#wskip').onclick=async()=>{await setS('wizardDone',1);d.close();resolve(false)};
+      }else if(step===2){
+        H(d,`
+          <h3>🏢 Identitas (opsional)</h3>
+          <label>Nama instansi</label>
+          <input id="wnn" value="${E(S.nama||'')}" placeholder="Mis. SMK Negeri 1 / PT Maju">
+          <label>Logo</label>
+          <input type="file" id="wlf" accept="image/png,image/jpeg">
+          ${S.logo?'<img src="'+S.logo+'" style="max-width:80px;border-radius:8px;margin-top:8px">':''}
+          <p class="mut" style="font-size:12px">Boleh dikosongkan, isi nanti di Admin.</p>
+          <div class="row" style="margin-top:12px">
+            <button class="btn2" id="wb1">← Kembali</button>
+            <button class="btn" id="wgo">Lanjut →</button>
+          </div>
+        `);
+        $('#wb1').onclick=()=>{step=1;render()};
+        $('#wlf').onchange=async e=>{
+          const f=e.target.files[0];if(!f)return;
+          if(f.size>2*1024*1024){e.target.value='';return pop('Logo maksimal 2 MB')}
+          try{await setS('logo',await logoFile(f));splash();render()}
+          catch{pop('Gambar tidak bisa dibaca')}
+        };
+        $('#wgo').onclick=async()=>{
+          const n=$('#wnn').value.trim();
+          if(n)await setS('nama',n);
+          step=3;render();
+        };
+      }else if(step===3){
+        H(d,`
+          <h3>⏰ Jam Absen</h3>
+          <p class="mut" style="font-size:12px">Gunakan bawaan atau ubah sesuai kebutuhan.</p>
+          <h4>Jam Masuk</h4>
+          <div class="g3">
+            <div><label>Mulai</label><input type="time" id="w3a" value="${E(S.mulai||'06:00')}"></div>
+            <div><label>Batas</label><input type="time" id="w3b" value="${E(S.batas||'07:15')}"></div>
+            <div><label>Selesai</label><input type="time" id="w3c" value="${E(S.selesai||'09:00')}"></div>
+          </div>
+          <h4>Jam Pulang</h4>
+          <div class="g3">
+            <div><label>Mulai</label><input type="time" id="w3d" value="${E(S.pMulai||'14:00')}"></div>
+            <div><label>Batas</label><input type="time" id="w3e" value="${E(S.pBatas||'15:00')}"></div>
+            <div><label>Selesai</label><input type="time" id="w3f" value="${E(S.pSelesai||'17:00')}"></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn2" id="w3b2">← Kembali</button>
+            <button class="btn" id="w3go">Selesai ✓</button>
+          </div>
+        `);
+        $('#w3b2').onclick=()=>{step=2;render()};
+        $('#w3go').onclick=async()=>{
+          const ks=['mulai','batas','selesai','pMulai','pBatas','pSelesai'];
+          const ins=['#w3a','#w3b','#w3c','#w3d','#w3e','#w3f'];
+          for(let i=0;i<ks.length;i++){
+            const v=$(ins[i]).value;
+            if(v)await setS(ks[i],v);
+          }
+          await setS('wizardDone',1);
+          d.close();
+          resolve(true);
+        };
+      }
+    };
+    render();
+    d.oncancel=async e=>{e.preventDefault();await setS('wizardDone',1);d.close();resolve(false)};
+    d.showModal();
+  });
+}
+
+function renderSig(){
+  const om=S.orgMode||'karyawan';
+  const l1=om==='sekolah'?'Kepala Sekolah':'Pimpinan';
+  const el=$('#sig');
+  if(el)el.innerHTML=`<div><div class="sig-l">${E(l1)}</div><div class="sig-n">(_____________________)</div></div><div><div class="sig-l">Admin / Petugas</div><div class="sig-n">(_____________________)</div></div>`;
+}
+
+function applyKios(){
+  document.body.classList.toggle('kios',!!S.kios);
+}
 
 /* admin */
 const TG=[
@@ -1159,7 +1477,12 @@ const TL={
 window.admT=(id,o)=>{admOpen[id]=o};
 
 function termsHTML(){
-  return `<p class="mut" style="margin:0 0 10px">Kosongkan kolom untuk memakai kata bawaan. Label "Nama" dan "Keterangan" tetap.</p>
+  const om=S.orgMode||'karyawan';
+  return `<div class="seg" style="margin-bottom:12px">
+      <button type="button" data-om="karyawan" class="${om==='karyawan'?'on':''}">🏢 Karyawan / Perusahaan</button>
+      <button type="button" data-om="sekolah" class="${om==='sekolah'?'on':''}">🏫 Siswa / Sekolah</button>
+    </div>
+    <p class="mut" style="margin:0 0 10px">Pilih mode untuk mengisi istilah otomatis, atau ubah manual di bawah. Kosongkan kolom untuk memakai kata bawaan. Label "Nama" dan "Keterangan" tetap.</p>
   ${TG.map(([g,ks])=>`<h4>${g}</h4>${ks.map(k=>`<label>${E(TL[k])}</label><input data-w="${k}" value="${E(S.terms&&S.terms[k]||'')}" placeholder="${E(dflt(k))}">`).join('')}`).join('')}
   <div class="row"><button class="btn2" id="tr" type="button">Kembalikan semua kata bawaan</button></div>`;
 }
@@ -1233,6 +1556,7 @@ function rAdm(){
   if(am=='istilah'){am='main';admOpen.istilah=true;return rAdm()}
 
   const pl=S.aktif=='pulang',au=S.auto!==false;
+  const lmv=Number(S.lockMin??5);
   const tm=(k,l)=>`<div><label>${l}</label><input type="time" data-k="${k}" value="${E(S[k])}"></div>`;
 
   const jamBody=`
@@ -1257,7 +1581,12 @@ function rAdm(){
       <option value="kamera" ${S.mode=='kamera'?'selected':''}>Kamera</option>
     </select>`;
 
+  const om=S.orgMode||'karyawan';
   const instBody=`
+    <div class="seg" style="margin-bottom:12px">
+      <button type="button" data-om="karyawan" class="${om==='karyawan'?'on':''}">🏢 Perusahaan</button>
+      <button type="button" data-om="sekolah" class="${om==='sekolah'?'on':''}">🏫 Sekolah</button>
+    </div>
     <label>Logo (PNG atau JPEG, maks. 2 MB, otomatis diperkecil)</label>
     <input type="file" id="lg" accept="image/png,image/jpeg">
     <label>${E(t('namaInst'))}</label>
@@ -1291,6 +1620,22 @@ function rAdm(){
     ${[['p','Warna utama (bar atas dan tombol)'],['ok','Berhasil tepat waktu'],['dup','Sudah absen'],['bad','Tidak terdaftar (juga scan ketiga dst.)'],['wrn','Terlambat / di luar jam / pop up']].map(([k,l])=>`<div class="cl"><input type="color" data-c="${k}" value="${colOf(k)}"><span>${l}</span></div>`).join('')}
     <small class="mut">Warna tulisan menyesuaikan otomatis (putih di atas warna gelap, gelap di atas warna terang).</small>
     <div class="row"><button class="btn2" id="cr" type="button">Kembalikan warna bawaan</button></div>`;
+
+  const kiosBody=`
+    <div class="sw">
+      <label class="tg"><input type="checkbox" id="skios" ${S.kios?'checked':''}><i></i></label>
+      <span class="l ${S.kios?'on':''}">Mode Kios (sembunyikan Data & Laporan)</span>
+    </div>
+    <small class="mut">Saat aktif, hanya layar Absen dan Admin yang terlihat di navigasi.</small>
+    <label>Auto-lock setelah tidak aktif</label>
+    <select id="slock" data-k="lockMin">
+      <option value="5" ${lmv==5?'selected':''}>5 menit</option>
+      <option value="10" ${lmv==10?'selected':''}>10 menit</option>
+      <option value="15" ${lmv==15?'selected':''}>15 menit</option>
+      <option value="30" ${lmv==30?'selected':''}>30 menit</option>
+      <option value="0" ${lmv==0?'selected':''}>Tidak auto-lock</option>
+    </select>
+    <small class="mut">Setelah tidak aktif, sesi admin terkunci dan kembali ke layar Absen.</small>`;
 
   const pinBody=`
     ${S.pinDef?'<p class="note">⚠ PIN masih bawaan (1234). Ubah sekarang.</p>':''}
@@ -1330,16 +1675,25 @@ function rAdm(){
     ${accBox('izin','📝',t('izinJudul'),'Input izin/sakit manual',izinBody)}
     ${accBox('warna','🎨','Warna Aplikasi','Warna utama & status',warnaBody)}
     ${accBox('istilah','🔤','Kustomisasi Istilah','Ganti nama siswa, kelas, judul',termsHTML())}
+    ${accBox('lock','🔒','Kios & Auto-lock',S.kios?'Kios aktif':'Kios nonaktif',kiosBody)}
     ${accBox('pin','🔐','PIN & Pemulihan',S.pinDef?'⚠ PIN masih bawaan':'PIN & pertanyaan pemulihan',pinBody)}
     ${accBox('bak','💾','Cadangan & Privasi','Ekspor/impor, panduan, penyimpanan',bakBody)}
   `);
 
   document.querySelectorAll('[data-k]').forEach(i=>i.onchange=()=>{
     const k=i.dataset.k;
-    setS(k,k=='kelas'?i.value.split(',').map(x=>x.trim()).filter(Boolean):i.value);
+    let v=i.value;
+    if(k=='kelas')v=v.split(',').map(x=>x.trim()).filter(Boolean);
+    else if(k=='lockMin')v=Number(v)||0;
+    setS(k,v);
   });
   if($('#swm'))$('#swm').onchange=e=>setS('aktif',e.target.checked?'pulang':'masuk').then(rAdm);
   if($('#sau'))$('#sau').onchange=e=>setS('auto',e.target.checked).then(rAdm);
+  if($('#skios'))$('#skios').onchange=async e=>{
+    await setS('kios',e.target.checked);
+    applyKios();
+    rAdm();
+  };
 
   document.querySelectorAll('[data-c]').forEach(i=>{
     const k=i.dataset.c;
@@ -1409,6 +1763,7 @@ function rAdm(){
   if($('#gd'))$('#gd').onclick=guide;
   if($('#lk'))$('#lk').onclick=()=>{un=false;pinUntil=0;am='main';admOpen={};rAdm()};
 
+  document.querySelectorAll('[data-om]').forEach(b=>b.onclick=()=>setOrgMode(b.dataset.om));
   bindTerms();
 
   (navigator.storage&&navigator.storage.persisted?navigator.storage.persisted():Promise.resolve(false)).then(v=>{
@@ -1425,17 +1780,57 @@ function rAdm(){
     $('#spb').hidden=true;return;
   }
   for(const x of await all('c'))S[x.k]=x.v;
-  S={mulai:'06:00',batas:'07:15',selesai:'09:00',pMulai:'14:00',pBatas:'15:00',pSelesai:'17:00',aktif:'masuk',mode:'keyboard',kelas:[],...S};
+  const hasOrg=!!S.orgMode,hasTerms=S.terms&&Object.keys(S.terms).length;
+  S={mulai:'06:00',batas:'07:15',selesai:'09:00',pMulai:'14:00',pBatas:'15:00',pSelesai:'17:00',aktif:'masuk',mode:'keyboard',kelas:[],orgMode:'karyawan',absMode:'ks',lockMin:5,kios:false,...S};
   await initAuth();
+  if(!hasOrg){S.orgMode='karyawan';await setS('orgMode','karyawan');}
+  if(!hasTerms){
+    const preset=ORG_PRESET[S.orgMode]||ORG_PRESET.karyawan;
+    S.terms={...preset};
+    await setS('terms',S.terms);
+  }
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-  applyColors();applyTerms();splash();
-  const go=()=>{$('#sp').hidden=true;foc();if(!S.guide)guide()};
-  if(sessionStorage.sp){$('#sp').hidden=true}
-  else{sessionStorage.sp=1;$('#spb').onclick=go;setTimeout(go,3000)}
-  show(sessionStorage.tab&&sessionStorage.tab!='lap'?sessionStorage.tab:'absen');
-  if(sessionStorage.sp&&!S.guide&&$('#sp').hidden&&!$('#dl').open)guide();
+  applyColors();applyTerms();splash();tickClock();applyKios();
+
+  document.querySelectorAll('#absMode button').forEach(b=>b.onclick=()=>setAbsMode(b.dataset.jm));
+  $('#ugo').onclick=absenUmum;
+  ['#un','#ua','#uk','#uket'].forEach(s=>{
+    $(s).addEventListener('keydown',e=>{
+      if(e.key==='Enter'){e.preventDefault();absenUmum()}
+    });
+  });
+  applyAbsMode();
+
+  let lastActivity=Date.now();
+  const touch=()=>lastActivity=Date.now();
+  document.addEventListener('click',touch,true);
+  document.addEventListener('keydown',touch,true);
+  document.addEventListener('touchstart',touch,true);
+
+  const isFirst=!S.wizardDone&&!S.nama&&!(S.kelas||[]).length&&(await all('a')).length===0;
+  if(isFirst){
+    $('#sp').hidden=true;
+    sessionStorage.sp=1;
+    await wizard();
+    show('absen');
+    if(!S.guide)guide();
+  }else{
+    const go=()=>{$('#sp').hidden=true;foc();if(!S.guide)guide()};
+    if(sessionStorage.sp){$('#sp').hidden=true}
+    else{sessionStorage.sp=1;$('#spb').onclick=go;setTimeout(go,3000)}
+    show(sessionStorage.tab&&sessionStorage.tab!='lap'?sessionStorage.tab:'absen');
+    if(sessionStorage.sp&&!S.guide&&$('#sp').hidden&&!$('#dl').open)guide();
+  }
+
   setInterval(()=>{
     if(tab=='absen')chip();
+    tickClock();
+    const lm=Number(S.lockMin)||0;
+    if(lm>0&&Date.now()-lastActivity>lm*60000){
+      if(pinUntil){pinUntil=0;un=false}
+      if(tab!='absen'){show('absen')}
+      lastActivity=Date.now();
+    }
     if(pinUntil&&Date.now()>=pinUntil){
       pinUntil=0;un=false;
       if(tab=='adm')rAdm();
@@ -1444,20 +1839,6 @@ function rAdm(){
     }
   },5000);
   if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-})();
-</script>
-<script>
-/* Jam & tanggal di header: 15.Des.2026 01:30 */
-(function(){
-  var el=document.getElementById('hdClock');if(!el)return;
-  var BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-  function p(n){return String(n).padStart(2,'0')}
-  function tick(){
-    var d=new Date();
-    var t=p(d.getDate())+'.'+BLN[d.getMonth()]+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes());
-    if(el.textContent!==t)el.textContent=t;
-  }
-  tick();setInterval(tick,1000);
 })();
 </script>
 </body>
